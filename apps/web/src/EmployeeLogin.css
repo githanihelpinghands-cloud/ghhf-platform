@@ -1,0 +1,119 @@
+.employee-login {
+  --el-bg: #ffffff;
+  --el-story: #e2ece4;
+  --el-input: #ffffff;
+  --el-text: #17201d;
+  --el-muted: #426052;
+  --el-line: #9caf9f;
+  --el-action: #194c3b;
+  --el-highlight: #b89b62;
+  color-scheme: light;
+  display: grid;
+  grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
+  min-height: 100svh;
+  color: var(--el-text);
+  background: var(--el-bg);
+  font: 1rem/1.5 "Segoe UI", system-ui, sans-serif;
+}
+
+.employee-login[data-login-theme="dark"] {
+  --el-bg: #17201d;
+  --el-story: #194c3b;
+  --el-input: #202e28;
+  --el-text: #f4f1ea;
+  --el-muted: #d3dfd5;
+  --el-line: #7e9c89;
+  --el-action: #36725b;
+  color-scheme: dark;
+}
+
+.employee-login .employee-login-visual,
+.employee-login .employee-login-side {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1.25rem;
+  padding: clamp(1.25rem, 4vw, 4rem);
+}
+
+.employee-login .employee-login-visual { background: var(--el-story); }
+.employee-login .employee-login-brandline { width: min(100%, 35rem); }
+.employee-login .employee-login-brandline img { display: block; margin-bottom: 1.5rem; }
+.employee-login .employee-login-eyebrow { font-size: .75rem; font-weight: 700; letter-spacing: .08em; }
+.employee-login .employee-login-brandline h1 {
+  margin: .65rem 0;
+  font-family: Georgia, serif;
+  font-weight: 500;
+  font-size: clamp(2rem, 4.5vw, 4.25rem);
+  line-height: 1.06;
+}
+.employee-login .employee-login-brandline p,
+.employee-login .employee-login-intro { color: var(--el-muted); margin: 0; }
+.employee-login .employee-login-form {
+  box-sizing: border-box;
+  display: grid;
+  gap: .7rem;
+  width: 100%;
+  max-width: 440px;
+}
+.employee-login .employee-login-form h2 { margin: .1rem 0 0; font-size: 1.55rem; }
+.employee-login .employee-login-form label { font-weight: 650; font-size: .9rem; margin-top: .4rem; }
+.employee-login .employee-login-form input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 46px;
+  border: 1px solid var(--el-line);
+  border-radius: .5rem;
+  padding: .65rem .85rem;
+  color: var(--el-text);
+  background: var(--el-input);
+  font: inherit;
+}
+.employee-login .employee-login-password { position: relative; }
+.employee-login .employee-login-password input { padding-inline-end: 3rem; }
+.employee-login .employee-login-eye {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 46px;
+  display: grid;
+  place-content: center;
+  border: 0;
+  color: var(--el-text);
+  background: transparent;
+  cursor: pointer;
+}
+.employee-login .employee-login-submit,
+.employee-login .employee-login-theme {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 44px;
+  padding: .6rem .9rem;
+  border: 1px solid transparent;
+  border-radius: .5rem;
+  font: inherit;
+  cursor: pointer;
+}
+.employee-login .employee-login-submit { margin-top: .4rem; background: var(--el-action); color: #fff; font-weight: 700; }
+.employee-login .employee-login-submit:disabled { opacity: .75; cursor: wait; }
+.employee-login .employee-login-theme { background: var(--el-input); color: var(--el-text); border-color: var(--el-line); }
+.employee-login :focus-visible { outline: 3px solid var(--el-highlight); outline-offset: 2px; }
+.employee-login .employee-login-secure,
+.employee-login .employee-login-footer { display: flex; align-items: center; gap: .55rem; font-size: .85rem; color: var(--el-muted); }
+.employee-login .employee-login-footer { justify-content: space-between; flex-wrap: wrap; width: min(100%,440px); }
+.employee-login .employee-login-error { border-inline-start: 3px solid var(--el-highlight); padding-inline-start: .6rem; }
+
+@media (max-width: 767px) {
+  .employee-login { grid-template-columns: minmax(0,1fr); }
+  .employee-login .employee-login-brandline img { width: 52px; height: 52px; margin-bottom: .6rem; }
+  .employee-login .employee-login-side { align-content: start; }
+}
+.employee-login .employee-login-visual .employee-login-eyebrow { color: var(--el-text); }
+.employee-login .employee-login-visual .employee-login-brandline { width: 100%; }
+.employee-login .employee-login-brandline h1 { font-size: clamp(1.95rem, 3.6vw, 3.5rem); }
+.employee-login .employee-login-brandline img { width: 58px; height: 58px; margin-bottom: .7rem; }
+.employee-login .employee-login-visual { padding: clamp(.75rem,2vw,1.75rem); }
+.employee-login .employee-login-submit,
+.employee-login .employee-login-submit:hover:not(:disabled) { background:#194c3b; color:#fff; }
+.employee-login .employee-login-submit:disabled { background:#344e43; color:#fff; opacity:1; }

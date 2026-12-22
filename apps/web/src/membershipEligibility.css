@@ -1,0 +1,12 @@
+.shared-overlay:has(.membership-gate-panel){width:min(94vw,42rem);max-width:94vw;padding:0;border-radius:1rem}
+.membership-gate-panel{background:var(--surface);color:var(--text);padding:clamp(.9rem,4vw,1.8rem);display:grid;gap:.8rem}
+.membership-gate-panel header{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
+.membership-gate-panel header button{margin-left:auto}
+.membership-gate-panel h2,.membership-gate-panel p,.membership-gate-panel dl{margin:0}
+.membership-gate-panel h2{font-size:clamp(1.35rem,4vw,1.85rem)}
+.membership-gate-numbers,.membership-gate-panel dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+.membership-gate-numbers>div{background:var(--primary-soft);border:1px solid var(--line);border-radius:.7rem;padding:.7rem;display:grid;gap:.25rem}
+.membership-gate-numbers strong{font-size:clamp(1.5rem,5vw,2.25rem)}
+.membership-gate-panel progress{display:block;width:100%;margin-top:.25rem;accent-color:var(--primary)}
+.membership-gate-panel dd{margin:0;font-weight:700}
+.membership-gate-panel>.primary{justify-self:start}

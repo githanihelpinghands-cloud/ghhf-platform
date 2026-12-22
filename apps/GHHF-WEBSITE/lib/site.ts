@@ -1,0 +1,62 @@
+export const groups = [
+  ['Home', [['Home', '/']]],
+  ['Discover us', [['About Foundation','/about'],['Mission and Vision','/mission'],['Objectives','/objectives'],['Management Team','/management'],['Our Team','/team'],['Achievements','/achievements'],['Certifications','/certifications']]],
+  ['Our work', [['Our Projects','/projects'],['Our Solutions','/solutions'],['Our Impact','/impact'],['Gallery','/gallery'],['News and Updates','/news'],['Transparency','/transparency'],['Testimonials','/testimonials']]],
+  ['Schemes and benefits', [['Beti Yojana','/beti-yojana'],['Shaadi Yojana','/shaadi-yojana'],['Membership Benefits','/membership'],['Eligibility Information','/eligibility']]],
+  ['Get involved', [['Apply for Membership','/membership/apply'],['Crowdfunding','/campaigns'],['Upcoming Events','/events'],['Volunteer Information','/volunteer']]],
+  ['Digital services', [['Track Application','/track'],['Digital ID Card','/digital-id'],['Verify Foundation ID','/verify-id'],['Your Problems','/assistance'],['Contact Foundation','/contact']]],
+  ['Donate', [['One-Time Donation','/donate'],['Regular Donation','/donate/regular'],['Campaign Donation','/campaigns'],['Donation Receipts','/receipts']]],
+  ['Portal login', [['Portal Login','/login']]],
+] as const;
+
+export const portals = [
+  ['Admin', '/admin/overview'],
+  ['Sub-Admin', '/sub-admin/login'],
+  ['Agent', '/agent/login'],
+  ['Sub-Agent', '/sub-agent/login'],
+  ['Employee', '/employee/login'],
+  ['Member', '/member/login'],
+] as const;
+
+type Page = { title: string; description: string; collection?: string; link?: [string,string] };
+export const pages: Record<string, Page> = {
+  about:{collection:'about',title:'About the Foundation',description:'Explore the work and public services of Githanii Helping Hands Foundation.',link:['Our work','/projects']},
+  'presidents-message':{collection:'president',title:'President’s Message',description:'Read the President’s message when it is approved for publication.',link:['Meet Management','/management']},
+  mission:{collection:'mission',title:'Mission and Vision',description:'Learn about the purpose and direction of the Foundation as it publishes its approved mission and vision.'},
+  objectives:{collection:'objectives',title:'Foundation Objectives',description:'Explore the Foundation’s objectives and how they relate to its programmes.',link:['Explore programmes','/solutions']},
+  management:{title:'Management Team',description:'Foundation leadership profiles.',collection:'management'},
+  team:{title:'Our Team',description:'Meet the people supporting the Foundation’s work.',collection:'team'},
+  work:{title:'Our Work',description:'Explore education support, marriage assistance and member services.',collection:'work'},
+  projects:{title:'Our Projects',description:'Follow initiatives and projects published by the Foundation.',collection:'projects'},
+  solutions:{collection:'solutions',title:'Our Solutions',description:'Explore education support, marriage assistance and Foundation membership.',link:['Explore Beti Yojana','/beti-yojana']},
+  impact:{title:'Our Impact',description:'Read Foundation impact figures and reports as they are verified and published.',collection:'impact'},
+  gallery:{title:'Gallery',description:'Explore media approved for public viewing.',collection:'gallery'},
+  news:{title:'News and Updates',description:'Read notices and news published by the Foundation.',collection:'news'},
+  achievements:{title:'Achievements',description:'Discover verified milestones from the Foundation.',collection:'achievements'},
+  certifications:{title:'Certifications',description:'View certifications the Foundation has approved for publication.',collection:'certifications'},
+  testimonials:{title:'Testimonials',description:'Read stories approved for public sharing.',collection:'testimonials'},
+  transparency:{title:'Transparency Center',description:'View approved publications and financial disclosures.',collection:'transparency'},
+  'beti-yojana':{title:'Beti Yojana',description:'Explore information about the Foundation’s education support scheme. Review approved eligibility and application guidance before applying.',collection:'beti-yojana',link:['Member Portal','/login']},
+  'shaadi-yojana':{title:'Shaadi Yojana',description:'Explore information about the Foundation’s marriage assistance scheme. Review approved eligibility and application guidance before applying.',collection:'shaadi-yojana',link:['Member Portal','/login']},
+  membership:{title:'Membership Benefits',description:'Members can use the Member Portal to access services associated with their Foundation account.',link:['Member Portal','/login']},
+  eligibility:{title:'Eligibility Information',description:'Eligibility is programme-specific. Check published programme guidance for requirements.',link:['Our solutions','/solutions']},
+  'membership/apply':{title:'Membership Application',description:'Public self-registration is awaiting Foundation authorization. Existing members can sign in through the Member Portal.',link:['Open portal gateway','/login']},
+  track:{title:'Track an Application',description:'Use your existing authorized portal to view available application information. Public application lookup is unavailable.',link:['Open portal gateway','/login']},
+  campaigns:{title:'Crowdfunding',description:'Browse campaigns approved for public publication.',collection:'campaigns'},
+  donate:{title:'Donations',description:'Online payments are awaiting Foundation approval. Published campaign information is available from the crowdfunding page.',link:['View crowdfunding','/campaigns']},
+  'donate/regular':{title:'Regular Donations',description:'Recurring donation enrolment will open once the Foundation approves its donation schedule and payment arrangements.',link:['Donation information','/donate']},
+  receipts:{title:'Donation Receipts',description:'Use your existing authorized portal to view any receipts available to your account.',link:['Open portal gateway','/login']},
+  events:{title:'Upcoming Events',description:'Find Foundation events that have been approved for public listing.',collection:'events'},
+  volunteer:{title:'Volunteer Information',description:'Volunteer criteria and enrolment are awaiting Foundation confirmation.'},
+  'digital-id':{title:'Digital ID Services',description:'Eligible users can access their Foundation ID through their existing role portal. Issuance and approval follow existing Foundation rules.',link:['Open portal gateway','/login']},
+  'verify-id':{title:'Verify Foundation ID',description:'Public ID lookup is awaiting approval of the information that may be disclosed.'},
+  assistance:{title:'Your Problems',description:'Use your authorized Foundation portal to access available assistance services. Public submissions are unavailable.',link:['Open portal gateway','/login']},
+  contact:{title:'Contact the Foundation',description:'Official contact channels are shown when the Foundation approves them for publication.',collection:'contact'},
+  faq:{title:'Frequently Asked Questions',description:'Quick answers about membership, ID cards and donations.'},
+  login:{title:'Portal Login',description:'Open Login in the navigation and choose the role associated with your Foundation account.'},
+  privacy:{title:'Privacy Policy',description:'The authoritative policy is awaiting Foundation approval.'},
+  terms:{title:'Terms and Conditions',description:'Authoritative terms are awaiting Foundation approval.'},
+  'donation-policy':{title:'Donation and Refund Policy',description:'The authoritative donation and refund policy is awaiting Foundation approval.'},
+};
+
+export const footer = [['Privacy Policy','/privacy'],['Terms and Conditions','/terms'],['Donation and Refund Policy','/donation-policy'],['FAQs','/faq']] as const;

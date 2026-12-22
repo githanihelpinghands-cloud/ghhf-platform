@@ -1,0 +1,550 @@
+/* ============================================================
+   MASTER24-R5 — Animated Community Scene
+   Heritage Modern — Natural professional colours
+   Animated SVG/CSS community illustration
+   ============================================================ */
+
+.community-scene {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  background: var(--background);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.community-scene .sky {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 55%;
+  background: linear-gradient(180deg, #e8f5e9 0%, #c8e6c9 100%);
+  overflow: hidden;
+}
+
+.community-scene .sun {
+  position: absolute;
+  top: 15%;
+  left: 12%;
+  width: 60px;
+  height: 60px;
+  background: #fff59d;
+  border-radius: 50%;
+  box-shadow: 0 0 40px rgba(255, 245, 157, 0.6);
+  animation: sun-pulse 6s ease-in-out infinite;
+}
+
+.community-scene .sun-rays {
+  position: absolute;
+  top: 15%;
+  left: 12%;
+  width: 100px;
+  height: 100px;
+  border: 3px solid rgba(255, 245, 157, 0.4);
+  border-radius: 50%;
+  animation: sun-rotate 12s linear infinite;
+}
+
+.community-scene .cloud {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 60px;
+  filter: blur(8px);
+  animation: cloud-drift linear infinite;
+}
+
+.community-scene .cloud-1 {
+  top: 10%;
+  left: -80px;
+  width: 140px;
+  height: 40px;
+  animation-duration: 25s;
+  animation-delay: 0s;
+}
+
+.community-scene .cloud-2 {
+  top: 25%;
+  left: -120px;
+  width: 180px;
+  height: 45px;
+  animation-duration: 32s;
+  animation-delay: -8s;
+}
+
+.community-scene .cloud-3 {
+  top: 8%;
+  left: -200px;
+  width: 100px;
+  height: 30px;
+  animation-duration: 28s;
+  animation-delay: -16s;
+}
+
+.community-scene .cloud-4 {
+  top: 35%;
+  left: -150px;
+  width: 160px;
+  height: 35px;
+  animation-duration: 30s;
+  animation-delay: -24s;
+}
+
+.community-scene .birds {
+  position: absolute;
+  top: 18%;
+  left: 55%;
+  width: 120px;
+  height: 60px;
+}
+
+.community-scene .bird {
+  position: absolute;
+  width: 18px;
+  height: 10px;
+  background: none;
+  border: 3px solid #2d5a42;
+  border-top: none;
+  border-radius: 50%;
+  animation: bird-fly linear infinite;
+}
+
+.community-scene .bird-1 { top: 0; left: 0; animation-duration: 4s; animation-delay: 0s; }
+.community-scene .bird-2 { top: 15px; left: 30px; animation-duration: 5s; animation-delay: -1s; }
+.community-scene .bird-3 { top: 5px; left: 60px; animation-duration: 4.5s; animation-delay: -2s; }
+.community-scene .bird-4 { top: 12px; left: 90px; animation-duration: 5.5s; animation-delay: -3s; }
+.community-scene .bird-5 { top: 2px; left: 110px; animation-duration: 4.2s; animation-delay: -4s; }
+
+.community-scene .hills {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 30%;
+  overflow: hidden;
+}
+
+.community-scene .hill {
+  position: absolute;
+  bottom: -20%;
+  width: 200%;
+  height: 120%;
+  background: #81c784;
+  border-radius: 50%;
+  animation: hill-sway 10s ease-in-out infinite;
+}
+
+.community-scene .hill-far {
+  background: #66bb6a;
+  left: -40%;
+  animation-duration: 14s;
+  animation-delay: -2s;
+  opacity: 0.85;
+}
+
+.community-scene .hill-near {
+  background: #4caf50;
+  left: -20%;
+  animation-duration: 8s;
+  opacity: 0.95;
+}
+
+.community-scene .trees {
+  position: absolute;
+  bottom: 28%;
+  left: 0;
+  width: 100%;
+  height: 35%;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.community-scene .tree {
+  position: relative;
+  width: 90px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  animation: tree-grow 5s ease-out forwards;
+}
+
+.community-scene .tree-1 { animation-delay: 0s; height: 70%; }
+.community-scene .tree-2 { animation-delay: 0.5s; height: 80%; }
+.community-scene .tree-3 { animation-delay: 1s; height: 60%; }
+
+.community-scene .trunk {
+  width: 14px;
+  height: 45%;
+  background: #5d4037;
+  border-radius: 7px 7px 0 0;
+}
+
+.community-scene .crown {
+  width: 70px;
+  height: 55%;
+  background: #2e7d32;
+  border-radius: 50% 50% 45% 45% / 60% 60% 40% 40%;
+  animation: tree-breathe 4s ease-in-out infinite;
+}
+
+.community-scene .leaves {
+  position: absolute;
+  top: -10%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  height: 40%;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
+}
+
+.community-scene .leaf {
+  position: absolute;
+  width: 12px;
+  height: 8px;
+  background: #66bb6a;
+  border-radius: 50% 50% 0 0;
+  animation: leaf-float linear infinite;
+}
+
+.community-scene .leaf-1 { top: 20%; left: 10%; animation-duration: 3s; animation-delay: 0s; }
+.community-scene .leaf-2 { top: 40%; left: 30%; animation-duration: 3.5s; animation-delay: -1s; }
+.community-scene .leaf-3 { top: 60%; left: 50%; animation-duration: 2.8s; animation-delay: -2s; }
+.community-scene .leaf-4 { top: 30%; left: 70%; animation-duration: 3.2s; animation-delay: -0.5s; }
+.community-scene .leaf-5 { top: 70%; left: 15%; animation-duration: 3.8s; animation-delay: -1.5s; }
+.community-scene .leaf-6 { top: 50%; left: 85%; animation-duration: 3.1s; animation-delay: -2.5s; }
+
+.community-scene .ground {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 20%;
+  background: #d7ccc8;
+  overflow: hidden;
+}
+
+.community-scene .grass {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 60%;
+  background: #81c784;
+  background-image: repeating-linear-gradient(
+    90deg,
+    #81c784,
+    #81c784 4px,
+    #66bb6a 4px,
+    #66bb6a 8px
+  );
+  opacity: 0.9;
+}
+
+.community-scene .path {
+  position: absolute;
+  bottom: 8%;
+  left: 20%;
+  width: 60%;
+  height: 12%;
+  background: #bcaaa4;
+  border-radius: 50px;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.community-scene .characters {
+  position: absolute;
+  bottom: 20%;
+  left: 0;
+  width: 100%;
+  height: 55%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 40px;
+}
+
+.community-scene .character {
+  position: relative;
+  width: 42px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  animation: character-walk 3s ease-in-out infinite;
+}
+
+.community-scene .adult-1 { animation-delay: 0s; left: -10px; }
+.community-scene .child-1 { animation-delay: 0.4s; left: 10px; }
+.community-scene .adult-2 { animation-delay: 0.8s; left: 30px; }
+
+.community-scene .head {
+  width: 18px;
+  height: 18px;
+  background: #ffe0b2;
+  border-radius: 50%;
+  margin-bottom: 2px;
+}
+
+.community-scene .body {
+  width: 16px;
+  height: 28px;
+  background: #4caf50;
+  border-radius: 4px;
+  margin-bottom: 2px;
+}
+
+.community-scene .arm {
+  position: absolute;
+  top: 10px;
+  width: 6px;
+  height: 22px;
+  background: #4caf50;
+  border-radius: 3px;
+}
+
+.community-scene .arm-left { left: 0; animation: arm-swing 1.5s ease-in-out infinite; }
+.community-scene .arm-right { right: 0; animation: arm-swing 1.5s ease-in-out infinite; animation-delay: 0.5s; }
+
+.community-scene .leg {
+  position: absolute;
+  top: 38px;
+  width: 10px;
+  height: 22px;
+  background: #3e2723;
+  border-radius: 3px;
+}
+
+.community-scene .leg-left { left: 2px; animation: leg-walk 1.5s ease-in-out infinite; }
+.community-scene .leg-right { right: 2px; animation: leg-walk 1.5s ease-in-out infinite; animation-delay: 0.75s; }
+
+.community-scene .books {
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 20px;
+  height: 10px;
+  background: #ffab91;
+  border-radius: 2px;
+  animation: books-bob 2s ease-in-out infinite;
+}
+
+.community-scene .hand {
+  position: absolute;
+  width: 30px;
+  height: 18px;
+  background: #ffe0b2;
+  border-radius: 50% 50% 30% 30%;
+  animation: hand-reach 3s ease-in-out infinite;
+}
+
+.community-scene .hand-left {
+  left: 45%;
+  bottom: 15%;
+  transform: rotate(-30deg);
+}
+
+.community-scene .hand-right {
+  right: 45%;
+  bottom: 15%;
+  transform: rotate(30deg);
+}
+
+.community-scene .heart {
+  position: absolute;
+  bottom: 30%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 20px;
+  height: 20px;
+  background: #e57373;
+  animation: heart-pulse 2s ease-in-out infinite;
+  clip-path: polygon(50% 0%, 100% 30%, 100% 70%, 50% 100%, 0% 70%, 0% 30%);
+}
+
+.community-scene .foreground {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 30%;
+  pointer-events: none;
+}
+
+.community-scene .plant {
+  position: absolute;
+  bottom: 0;
+  width: 20px;
+  height: 40px;
+  background: #4caf50;
+  border-radius: 10px 10px 0 0;
+  animation: plant-sway 3s ease-in-out infinite;
+}
+
+.community-scene .plant-1 { left: 5%; animation-duration: 2.5s; height: 35px; }
+.community-scene .plant-2 { left: 30%; animation-duration: 3.2s; height: 45px; }
+.community-scene .plant-3 { left: 60%; animation-duration: 2.8s; height: 40px; }
+
+/* Animations */
+@keyframes sun-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.1); opacity: 0.9; }
+}
+
+@keyframes sun-rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes cloud-drift {
+  0% { transform: translateX(-150px); }
+  100% { transform: translateX(120vw); }
+}
+
+@keyframes bird-fly {
+  0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+  25% { transform: translate(15px, -10px) rotate(5deg) scale(1.1); }
+  50% { transform: translate(30px, 0) rotate(0deg) scale(1); }
+  75% { transform: translate(15px, 10px) rotate(-5deg) scale(0.9); }
+  100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+}
+
+@keyframes cloud-drift-slow {
+  0% { transform: translateX(-200px); }
+  100% { transform: translateX(130vw); }
+}
+
+@keyframes hill-sway {
+  0%, 100% { transform: scaleX(1) translateY(0); }
+  50% { transform: scaleX(1.02) translateY(-5px); }
+}
+
+@keyframes tree-grow {
+  from { transform: scaleY(0); opacity: 0; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+
+@keyframes tree-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+@keyframes leaf-float {
+  0% { transform: translateY(0) rotate(0deg); opacity: 0.9; }
+  50% { transform: translateY(-15px) rotate(15deg); opacity: 1; }
+  100% { transform: translateY(0) rotate(0deg); opacity: 0.9; }
+}
+
+@keyframes character-walk {
+  0%, 100% { transform: translateX(-10px); }
+  50% { transform: translateX(10px); }
+}
+
+@keyframes arm-swing {
+  0%, 100% { transform: rotate(-15deg); }
+  50% { transform: rotate(15deg); }
+}
+
+@keyframes leg-walk {
+  0%, 100% { transform: rotate(-10deg); }
+  50% { transform: rotate(10deg); }
+}
+
+@keyframes books-bob {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(-6px); }
+}
+
+@keyframes hand-reach {
+  0%, 100% { transform: rotate(-30deg) scale(1); }
+  50% { transform: rotate(-20deg) scale(1.05); }
+}
+
+@keyframes heart-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.2); opacity: 1; }
+}
+
+@keyframes plant-sway {
+  0%, 100% { transform: rotate(-5deg); }
+  50% { transform: rotate(5deg); }
+}
+
+@keyframes sun-rotate-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes character-walk-fast {
+  0%, 100% { transform: translateX(-8px); }
+  50% { transform: translateX(8px); }
+}
+
+@keyframes books-float {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(-4px); }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .community-scene * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.community-scene { min-height: clamp(260px, 48vh, 570px); background:#E2ECE4; }
+.community-scene .community-motion {
+  position:absolute; right:12px; bottom:12px; z-index:10; border:1px solid #B89B62;
+  background:#F4F1EA; color:#243D33; border-radius:.4rem; padding:.45rem .7rem; cursor:pointer;
+}
+.community-scene .sky { translate:calc(var(--scene-x,0px) * .25) calc(var(--scene-y,0px) * .25); inset-inline:-12px; width:auto; }
+.community-scene .hills { translate:calc(var(--scene-x,0px) * .5) calc(var(--scene-y,0px) * .5); }
+.community-scene .characters { translate:var(--scene-x,0px) var(--scene-y,0px); }
+.community-scene .sky,.community-scene .hills,.community-scene .characters { transition:translate 180ms ease-out; }
+.community-scene .sky { animation: community-daylight 18s ease-in-out infinite; }
+.community-scene .cloud { animation: community-cloud 18s ease-in-out infinite; }
+.community-scene .cloud-2 { animation-delay:-6s; }
+.community-scene .cloud-3 { animation-delay:-12s; }
+.community-scene .cloud-4 { animation-delay:-9s; }
+.community-scene .tree { animation:community-growth 18s ease-in-out infinite; }
+.community-scene .character { animation:community-walk 18s ease-in-out infinite; }
+.community-scene .adult-2 { animation-delay:-9s; }
+.community-scene .child-1 { animation-delay:-2s; }
+.community-scene .helping-hands { animation:community-help 18s ease-in-out infinite; }
+.community-scene[data-paused=true] * { animation-play-state:paused !important; }
+@keyframes community-daylight { 0%,100% {filter:brightness(1)} 50% {filter:brightness(1.14) sepia(.10)} }
+@keyframes community-cloud { 0%,100% {transform:translateX(-9vw)} 50% {transform:translateX(12vw)} }
+@keyframes community-growth { 0%,100% {transform:scaleY(.83)} 47%,65% {transform:scaleY(1)} }
+@keyframes community-walk { 0%,100% {transform:translateX(-55px)} 45%,60% {transform:translateX(55px)} }
+@keyframes community-help { 0%,100% {opacity:.65;translate:0 -6px} 45%,65% {opacity:1;translate:0 10px} }
+@media (prefers-reduced-motion:reduce) {
+  .community-scene .community-motion { display:none; }
+}
+.community-scene .character { height:70px; justify-content:flex-start; }
+.community-scene .character .head { flex:none; box-shadow:0 -4px 0 #49392E; }
+.community-scene .character .body { flex:none; width:20px; height:27px; background:#36725B; }
+.community-scene .arm { top:22px; transform-origin:50% 4px; background:#36725B; }
+.community-scene .arm-left { left:7px; }
+.community-scene .arm-right { right:7px; }
+.community-scene .leg { top:44px; transform-origin:50% 3px; width:8px; }
+.community-scene .leg-left { left:12px; }
+.community-scene .leg-right { right:12px; }
+.community-scene .child-1 { scale:.78; transform-origin:bottom center; }
+.community-scene .child-1 .body,.community-scene .child-1 .arm { background:#B89B62; }
+.community-scene .adult-2 .body,.community-scene .adult-2 .arm { background:#526680; }
+.community-scene .books { bottom:auto; top:32px; z-index:1; background:#DB965F; box-shadow:0 3px #F4F1EA; }
+.community-scene .tree { flex-direction:column-reverse; justify-content:flex-start; transform-origin:bottom center; }
+.community-scene .trunk { flex:none; height:40%; }
+.community-scene .crown { flex:none; height:56%; background:#36725B; box-shadow:-12px 10px #4B896C,12px 12px #397B5D; }
+.community-scene .leaves { top:5%; }
+.community-scene .bird { border-top:0; border-left:0; border-right:0; width:13px; height:6px; border-radius:50%; }

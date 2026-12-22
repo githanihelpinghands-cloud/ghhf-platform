@@ -1,0 +1,98 @@
+﻿.cms-stories {
+ --line:color-mix(in srgb,currentColor 18%,transparent);
+ display:grid; gap:clamp(1rem,3vw,2.6rem); margin-block:1.6rem; overflow-wrap:anywhere;
+ container-type:inline-size;
+}
+.cms-stories :is(div,article){min-width:0}
+.cms-stories .cms-entries,.cms-stories .cms-row{display:grid;gap:1.5rem;align-items:start}
+.cms-stories .cms-row{gap:1rem}
+.cms-stories .cms-crop,.cms-intro .cms-crop,.cms-detail .cms-crop{
+ width:100%;height:auto;display:block;aspect-ratio:4/5;object-fit:cover;border-radius:1rem;
+}
+.cms-stories article :is(h2,h3),.cms-intro h2{font:600 clamp(1.3rem,2vw,2rem)/1.17 Georgia,serif;margin:.6rem 0}
+.cms-stories article p,.cms-body{line-height:1.7;margin:.45rem 0;max-width:78ch}
+.cms-body{white-space:pre-line;grid-column:1/-1}
+.cms-stories .cms-meta{font-size:.94rem;font-weight:600}
+.cms-stories .cms-row+.cms-row,.cms-work article+article{padding-top:1.25rem;border-top:1px solid var(--line)}
+.cms-stories:is(.cms-team,.cms-management,.cms-news,.cms-mission) .cms-row{border:0;padding:0}
+.cms-stories .cms-entries{grid-template-columns:minmax(0,1fr)}
+.cms-team .cms-entries{grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr))}
+.cms-management .cms-entries{grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr))}
+.cms-team .cms-pictures{max-width:16rem}
+.cms-management .cms-pictures{max-width:25rem}
+.cms-stories.cms-news .cms-crop,.cms-detail.cms-news .cms-crop{aspect-ratio:1;border-radius:15%}
+.cms-news .cms-pictures{max-width:27rem}
+.cms-stories.cms-president .cms-crop,.cms-intro.cms-president .cms-crop{aspect-ratio:1;border-radius:14%}
+.cms-stories:is(.cms-president,.cms-objectives,.cms-transparency,.cms-impact,.cms-mission) .cms-pictures,.cms-intro>.cms-crop{width:100%;max-width:21rem;justify-self:center}
+.cms-objectives .cms-crop{border-radius:50% 50% 1rem 1rem;aspect-ratio:3/5}
+.cms-objectives article{border-inline-start:3px solid #c89c39;padding-inline-start:1rem}
+.cms-work .cms-pictures{position:relative;max-width:22rem;margin-inline:auto;width:90%}
+.cms-work .cms-crop{border-radius:50%;aspect-ratio:4/5}
+.cms-achievements .cms-entries{border-left:2px solid #ccad64;padding-left:1.3rem}
+.cms-achievements .cms-row{position:relative}
+.cms-achievements .cms-row:before{content:"";position:absolute;left:-1.72rem;top:1.9rem;background:#c59b38;border-radius:50%;width:.75rem;height:.75rem}
+.cms-stories:is(.cms-testimonials,.cms-achievements,.cms-contact) .cms-row:has(.cms-pictures){grid-template-columns:min(23%,6rem) 1fr}
+.cms-testimonials .cms-crop,.cms-achievements .cms-crop{aspect-ratio:1;border-radius:50%}
+.cms-testimonials blockquote{font:italic 1.15rem/1.5 Georgia,serif;margin:0}
+.cms-testimonials .cms-row:first-child blockquote{font-size:clamp(1.5rem,3vw,2.25rem)}
+.cms-stories .cms-figure{font:600 clamp(2rem,4vw,3.25rem)/1.2 Georgia,serif;font-variant-numeric:tabular-nums}
+.cms-stories progress{max-width:75%;accent-color:#087450}
+.cms-stories:is(.cms-projects,.cms-solutions) .cms-row:first-child{align-items:center}
+.cms-stories:is(.cms-projects,.cms-solutions) .cms-row:first-child :is(h2,h3){font-size:clamp(1.7rem,3vw,2.6rem)}
+.cms-stories:is(.cms-projects,.cms-solutions,.cms-events) .cms-row:not(:first-child) .cms-pictures,.cms-events .cms-pictures{max-width:10rem}
+.cms-stories:is(.cms-projects,.cms-solutions,.cms-events,.cms-campaigns) .cms-crop{aspect-ratio:1}
+.cms-detail{max-width:24rem;float:left;margin:0 2rem 1.4rem 0;width:38%}
+.cms-detail~.related{clear:both}
+.cms-intro{display:grid;gap:1.5rem;align-items:center;margin-block:2rem;overflow-wrap:anywhere}
+@container (min-width: 30rem){
+ .cms-stories:is(.cms-projects,.cms-solutions,.cms-events,.cms-campaigns,.cms-work,.cms-company,.cms-about,.cms-beti-yojana,.cms-shaadi-yojana) .cms-row:has(.cms-pictures){grid-template-columns:min(35%,21rem) 1fr}
+ .cms-stories:is(.cms-projects,.cms-solutions) .cms-row+.cms-row:has(.cms-pictures),.cms-stories.cms-events .cms-row:has(.cms-pictures){grid-template-columns:min(24%,10rem) 1fr}
+ .cms-work .cms-row:nth-child(even):has(.cms-pictures){grid-template-columns:1fr 35%}
+ .cms-work .cms-row:nth-child(even) .cms-pictures{grid-area:1/2}
+}
+@media(min-width:761px){
+ .cms-stories:is(.cms-objectives,.cms-president,.cms-transparency) .cms-row:has(>.cms-pictures),.cms-intro:has(>.cms-crop){grid-template-columns:min(34%,21rem) minmax(0,1fr);align-items:center}
+ .cms-stories:is(.cms-news,.cms-mission,.cms-impact) .cms-entries{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .cms-stories:is(.cms-mission,.cms-impact) .cms-row:only-child{grid-column:1/-1}
+}
+@media(max-width:760px){
+ .cms-detail{width:100%;float:none;margin:1rem auto}
+ .cms-objectives .cms-crop{max-width:14rem;aspect-ratio:4/5}
+}
+
+.hope-schemes section.cms-scheme:not(:has(>img)){grid-template-columns:1fr}
+.hope-schemes section.cms-scheme:not(:has(>img))>div{padding-inline:2rem}
+.cms-preview{margin-block:clamp(2rem,4vw,3rem)}
+.cms-intro.cms-impact ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));list-style:none;padding:0;gap:1.25rem}
+.cms-intro.cms-impact strong{font:600 2.25rem Georgia,serif}
+.cms-intro>div{min-width:0}
+.cms-stories .cms-body section{margin-block:1rem}
+.inner-page:has(>.cms-detail){display:flow-root}
+@media(max-width:760px){
+ .cms-stories:is(.cms-projects,.cms-solutions) .cms-row+.cms-row .cms-pictures{max-width:8rem}
+ .cms-team .cms-entries{grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr))}
+}
+.hope-feature-pair>section:has(>.cms-stories){display:block;min-width:0;padding:clamp(1rem,2vw,2rem)}
+.hope-feature-pair>section>.cms-stories{width:100%;margin-bottom:0}
+.cms-stories.cms-work .cms-row{align-items:center}
+.cms-stories.cms-objectives .cms-crop{margin-inline:auto}
+.cms-stories:is(.cms-mission,.cms-impact) .cms-row:has(>.cms-pictures){grid-template-columns:min(35%,13rem) 1fr;align-items:center}
+.cms-intro.cms-impact li>.cms-crop{width:min(100%,11rem);margin-bottom:.75rem}
+@media(min-width:761px){
+ .cms-work .cms-row:has(.cms-pictures)+.cms-row:nth-child(even) .cms-crop{aspect-ratio:1;max-width:14rem;border:5px solid #faf8ed}
+}
+.cms-stories .cms-body h3{font:600 1.35rem Georgia,serif}
+.cms-intro .mission-links{display:flex;gap:1rem;flex-wrap:wrap;margin-block:1rem}
+.cms-intro .mission-links a{display:inline-flex;align-items:center;gap:.4rem}
+/* Pair pictured work stories visually, keeping each image inside its own record. */
+@container (min-width: 30rem){
+ .cms-work .cms-row:nth-child(odd):has(.cms-pictures)+.cms-row:nth-child(even):has(.cms-pictures){
+   grid-template-columns:min(35%,21rem) 1fr;
+ }
+ .cms-work .cms-row:nth-child(odd):has(.cms-pictures)+.cms-row:nth-child(even) .cms-pictures{
+   grid-area:1/1;
+   width:55%;
+   margin:-6rem 0 0 auto;
+   align-self:start;
+ }
+}

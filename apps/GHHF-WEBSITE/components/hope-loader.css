@@ -1,0 +1,99 @@
+.hope-loader {
+  position: fixed;
+  z-index: 9999;
+  --emerald: #103b2d;
+  --ivory: #f7f2e6;
+  --gold: #f2cb79;
+  --intro-duration: 1800ms;
+  --exit-duration: 260ms;
+  animation: hope-curtain var(--exit-duration) cubic-bezier(.42,0,.25,1) var(--intro-duration) forwards;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  color: var(--ivory);
+  background: radial-gradient(ellipse at 50% 18%, #205847 0%, var(--emerald) 52%, #0c2d23 100%);
+  text-align: center;
+  pointer-events: none;
+}
+
+
+.hope-loader .loader-inner { width: min(100%, 480px); }
+
+.hope-loader .loader-logo {
+  display: block;
+  width: 76px;
+  margin: 0 auto 16px;
+  padding: 4px;
+  border-radius: 9px;
+  background: #fff;
+}
+
+.hope-loader .loader-logo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.hope-loader .loader-name {
+  max-width: 16em;
+  margin: 0 auto 15px;
+  font: normal clamp(1.55rem, 4.5vw, 2.9rem)/1.08 Georgia, serif;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+
+.hope-loader .loader-quote {
+  max-width: 33rem;
+  margin: 0 auto;
+  font: italic clamp(.97rem, 2.25vw, 1.16rem)/1.42 Georgia, serif;
+  text-wrap: pretty;
+}
+
+.hope-loader .loader-quote-hindi {
+  margin-top: 7px;
+  color: #f6d99e;
+  font-family: "Nirmala UI", "Noto Sans Devanagari", Mangal, system-ui, sans-serif;
+  font-style: normal;
+  line-height: 1.55;
+}
+
+.hope-loader .loader-track {
+  position: absolute;
+  inset-inline: 0;
+  bottom: clamp(18px, 5%, 32px);
+  width: min(68%, 260px);
+  height: 3px;
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #f7f2e640;
+}
+
+.hope-loader .loader-track::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--gold);
+  transform-origin: left center;
+}
+
+.hope-loader .loader-track::before { animation: hope-progress var(--intro-duration) linear both; }
+
+@keyframes hope-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes hope-curtain {
+  from { transform: translateY(0); }
+  to { transform: translateY(-101%); visibility: hidden; }
+}
+
+@keyframes hope-hide { to { visibility: hidden; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hope-loader { animation: hope-hide 0s var(--intro-duration) forwards; }
+  .hope-loader .loader-track::before { animation: none; }
+}

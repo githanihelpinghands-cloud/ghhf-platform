@@ -1,0 +1,19 @@
+﻿.registration-workspace{width:min(920px,calc(100% - 28px));margin:30px auto 60px;color:var(--ink);overflow-wrap:anywhere}
+.registration-header{margin-bottom:20px}.registration-header h1{color:var(--green);font-size:clamp(2rem,5vw,4rem);line-height:1.1;margin:0}
+.registration-panel{background:var(--surface);border:1px solid var(--line);padding:clamp(12px,3vw,28px);border-radius:12px;margin-block:14px}
+.registration-panel summary{cursor:pointer;font-weight:700}.registration-panel[open] summary{margin-bottom:12px}
+.registration-grid,.registration-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.registration-panel label{display:grid;align-content:start;min-width:0;gap:4px;font-weight:650}
+.registration-panel :is(input:not([type=checkbox]),textarea,select){width:100%;min-width:0;box-sizing:border-box;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink);font:inherit}
+.registration-panel button{padding:8px 13px;border:1px solid var(--green);border-radius:7px;background:var(--surface);color:var(--green);font:inherit;cursor:pointer}
+.registration-panel button[type=submit]{background:#07563e;color:white}.registration-panel button:disabled{opacity:.65;cursor:wait}
+.registration-steps,.registration-actions{display:flex;gap:8px;flex-wrap:wrap}
+.registration-steps{list-style:none;padding:0}.registration-steps li{border-bottom:2px solid var(--line);padding:4px 7px}
+.registration-steps li[aria-current]{border-color:var(--green);color:var(--green);font-weight:800}
+.registration-actions{justify-content:flex-end;margin-top:18px}
+.registration-panel .registration-check{display:flex;align-items:flex-start;gap:8px;margin-block:8px}
+.registration-check input{flex-shrink:0}.registration-summary dd{margin:0}.registration-summary dt{font-weight:700}
+.registration-photo{width:100px;height:100px;object-fit:contain}.registration-error{font-weight:700;color:var(--ink);border-inline-start:3px solid #c84935;padding-inline-start:8px}
+.nav-shell .registration-dropdown>button{display:flex;align-items:center;gap:4px;padding:6px 4px;font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+.nav-shell .registration-dropdown>ul{min-width:min(220px,85vw)}
+@media(min-width:1181px) and (max-width:1390px){.nav-shell:has(.registration-dropdown){gap:8px;padding-inline:12px}.nav-shell:has(.registration-dropdown) nav{gap:4px;font-size:12px}}

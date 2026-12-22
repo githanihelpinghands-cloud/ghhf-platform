@@ -1,0 +1,23 @@
+﻿.yojana-public{--scheme-accent:#12634f;--scheme-soft:#e4f3ed;--scheme-ink:#17372f}
+.yojana-public.yojana-shaadi{--scheme-accent:#85551b;--scheme-soft:#fbefd9;--scheme-ink:#503412}
+.yojana-hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--scheme-soft);color:var(--scheme-ink)}
+.yojana-photo{min-height:20rem;background:var(--scheme-soft) center/cover no-repeat}
+.yojana-hero-copy{padding:clamp(1.25rem,4vw,3rem);min-width:0}
+.yojana-hero h2{font-family:Georgia,serif;font-size:clamp(1.9rem,4vw,3.3rem);line-height:1.1;margin:.35rem 0 1rem}
+.yojana-foundation{font-weight:700;color:var(--scheme-accent)}
+.yojana-hero dl{display:flex;flex-wrap:wrap;gap:.7rem 1.4rem;margin:1.25rem 0}.yojana-hero dt{font-size:.85rem}.yojana-hero dd{font-weight:700;margin:.25rem 0 0}
+[data-theme=dark] .yojana-public{--scheme-accent:#91dcbd;--scheme-soft:#172c27;--scheme-ink:#edf7f2}
+[data-theme=dark] .yojana-public.yojana-shaadi{--scheme-accent:#f6cc87;--scheme-soft:#35291c;--scheme-ink:#fff2d8}
+@media(max-width:780px){.yojana-hero{grid-template-columns:minmax(0,1fr)}.yojana-photo{min-height:13rem}}
+.yojana-beti .yojana-photo{background-image:url("./yojana-assets/beti-padhao.png")}
+.yojana-shaadi .yojana-photo{background-image:url("./yojana-assets/shaadi.png")}
+@media(max-width:780px){.agent-app:has(.yojana-public) .agent-shell{margin-left:0!important;transition:none}}
+
+@media(min-width:781px){.yojana-hero{grid-template-columns:minmax(0,4fr) minmax(0,6fr)}.yojana-photo{min-height:18rem}}
+.yojana-public #yojana-scheme-details{scroll-margin-top:1rem}.yojana-public ul{padding:0;list-style:none}.yojana-public li{padding:.35rem 0 .35rem 1.45rem;position:relative}.yojana-public li::before{content:"\2713";position:absolute;left:.15rem;color:var(--scheme-accent)}
+.agent-app:has(.yojana-public) .agent-content{padding-block-start:1rem;padding-block-end:1.25rem}
+.ay-scheme-control .yojana-photo{min-height:11rem;border-radius:12px;background-position:center 63%}
+.ay-scheme-control h2{font-size:1.3rem;font-weight:700;margin:.35rem 0 0}
+.ay-scheme-control .ay-actions{align-items:end;flex-wrap:wrap}
+.ay-scheme-control .ay-actions label{flex:1 1 12rem}
+.ay-scheme-control small{display:block;margin-top:.75rem}

@@ -1,0 +1,5 @@
+﻿.nav-shell .nav-directory button {font:inherit;white-space:nowrap}
+.nav-shell .nav-directory button:is(:hover,[aria-expanded=true],[data-active=true]),.nav-shell .nav-directory a[aria-current] {text-decoration:underline;text-underline-offset:4px}
+.nav-shell .nav-directory ul {margin:0}
+.nav-shell .nav-directory a {white-space:nowrap}
+@media(max-width:1340px){.nav-shell .nav-directory :is(button,a){min-height:44px;width:100%}}
