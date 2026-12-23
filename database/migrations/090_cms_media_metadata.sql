@@ -1,9 +1,0 @@
-BEGIN;
-ALTER TABLE workspace_media
- ADD COLUMN IF NOT EXISTS title text,
- ADD COLUMN IF NOT EXISTS description text,
- ADD COLUMN IF NOT EXISTS alt_text text,
- ADD COLUMN IF NOT EXISTS category text,
- ADD COLUMN IF NOT EXISTS visibility text NOT NULL DEFAULT 'INHERIT' CHECK (visibility IN ('INHERIT','PRIVATE','PUBLIC_ELIGIBLE')),
- ADD COLUMN IF NOT EXISTS archived_at timestamptz;
-COMMIT;

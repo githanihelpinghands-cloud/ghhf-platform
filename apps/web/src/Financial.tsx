@@ -5,6 +5,7 @@ import AgentFund from "./AgentFund";
 import {exportFinanceRows,totalsByCurrency} from "./financeReporting";
 import {printReport} from "./printReport";
 import {ProfileLink} from "./AdminProfile";
+import {FinancialActivationStatus,type FinancialActivationState} from "./FinancialActivation";
 import React,{useCallback,useEffect,useRef,useState,useSyncExternalStore} from "react";
 import {useLocation} from "react-router-dom";
 import {consumeDonationIntent,linkedCampaignId,QA_CAMPAIGN_SUPPRESSION_EVENT} from "./campaignPopupQueue";
@@ -39,6 +40,7 @@ export default function Financial({name,token,adminId}:{name:string;token:string
   const isDonation=name==="Donations"||name==="Print Donation Slip"||name==="Donations & Collections";
   const isAgent=name==="Agent Fund";
   const isSettings=name==="Financial Settings";
+  const isActivation=name==="Financial Activation";
   const isPrint=name==="Print Donation Slip";
   const isCombined=name==="Donations & Collections";
   const kind=isCollection?"collections":"donations";
@@ -46,7 +48,7 @@ export default function Financial({name,token,adminId}:{name:string;token:string
   const [rows,setRows]=useState<Row[]>([]);
   const [stats,setStats]=useState<Row[]>([]);
   const [settings,setSettings]=useState<Row|null>(null);
-  const [readiness,setReadiness]=useState<{ready:boolean;active?:boolean;checks:Record<string,boolean>}|null>(null);
+  const [readiness,setReadiness]=useState<FinancialActivationState|null>(null);
   const [accounts,setAccounts]=useState<Row[]>([]);
   const [mappings,setMappings]=useState<Row[]>([]);
   const [methods,setMethods]=useState<Row[]>([]);
@@ -131,10 +133,15 @@ export default function Financial({name,token,adminId}:{name:string;token:string
     const list=(group:"collections"|"donations")=>financialPage<Row>(page,25,(number,size)=>request("/"+group+"?"+new URLSearchParams({page:String(number),pageSize:String(size),q:query,...(status?{status}:{})})),row=>visible(group,row),qaFixtureControl&&!fixtureView,active);
     setLoading(true); setError("");
     try {
+      if(isActivation){
+        const result=await request("/readiness");
+        if(active())setReadiness(result);
+        return;
+      }
       if(isSettings) {
         const [s,a,m,p,u,r]=await Promise.all([
           request("/settings"),request("/accounts"),request("/account-mappings"),
-          request("/payment-methods"),request("/accountant-permissions"),request("/readiness").catch(()=>null)
+          request("/payment-methods"),request("/accountant-permissions"),request("/readiness")
         ]);
         if(!active())return;
         setSettings(s);setAccounts((a.rows||[]).filter((row:Row)=>showFinancialRecord("accounts",row.id,fixtureView)));
@@ -177,7 +184,7 @@ export default function Financial({name,token,adminId}:{name:string;token:string
       setRows(data.rows||[]);setTotal(data.total);setLastPage(Math.max(1,Math.ceil(data.total/25)));
       const summary=await request("/"+kind+"/stats");
       if(sequence===loadSequence.current)setStats(summary.rows||[]);
-    } catch(e) {if(sequence===loadSequence.current)setError((e as Error).message);}
+    } catch(e) {if(sequence===loadSequence.current){setError((e as Error).message);if(isActivation)setReadiness(null);}}
     finally {if(sequence===loadSequence.current)setLoading(false);}
   }
 
@@ -380,8 +387,9 @@ export default function Financial({name,token,adminId}:{name:string;token:string
     finally{setBusy(false);}
   }
 
+  if(isActivation)return <FinancialActivationStatus state={readiness} loading={loading} error={error} onRefresh={()=>void load()} labels={readinessLabels}/>;
   if(isSettings) return <section className="panel">
-    <header className="panel-header"><div><h2>Financial Settings</h2><p>ADMIN-only accounts, mappings, methods and individual employee permissions</p></div>
+    <header className="panel-header"><div><h2>Financial Settings</h2><p>ADMIN-only accounts, mappings, methods and individual employee permissions</p><a className="secondary" href="#/admin/financial-activation">Financial Activation status</a></div>
       <button className="primary" onClick={()=>{setForm({});setDrawer(true);}}><Plus size={16}/> Add account</button>
     </header>
     {loading?<div className="module-empty">Loading...</div>:<>

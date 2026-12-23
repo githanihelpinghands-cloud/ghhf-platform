@@ -1,7 +1,7 @@
 ﻿import { useEffect, useId, useState } from "react";
-import community from "../../../MASTER23_R11_ASSETS/community-development.png";
-import workplace from "../../../MASTER23_R11_ASSETS/employee-workplace.png";
-import services from "../../../MASTER23_R11_ASSETS/foundation-services.png";
+import community from "./deployment-assets/community-development.png";
+import workplace from "./deployment-assets/employee-workplace.png";
+import services from "./deployment-assets/foundation-services.png";
 import "./PremiumFoundationAnimation.css";
 
 type Motion = "reach" | "type" | "sway" | "drift" | "blink" | "lift" | "sunlight";

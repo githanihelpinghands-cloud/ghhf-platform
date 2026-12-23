@@ -81,13 +81,20 @@ export async function financeReadiness() {
         AND EXISTS (SELECT FROM public.users WHERE active AND role_code='AGENT') AS independent_officer_permissions
   `, [JSON.stringify(approvedAccountTypes), approvedMethods, lockedFlags,
     process.env.EXPECTED_RUNTIME_ROLE ?? "", process.env.EXPECTED_DATABASE ?? ""]);
+  const {rows:[settings]}=await db.query(
+    "SELECT internal_finance_enabled FROM public.financial_settings WHERE id=1");
+  if(typeof settings?.internal_finance_enabled!=="boolean") {
+    throw new Error("Financial activation state is unavailable");
+  }
+  const active=settings.internal_finance_enabled;
+  const reactivation={blocked:protectedAuthentication,reason:protectedAuthentication
+    ? "API reactivation is locked pending owner-approved qualification and implementation. The initial activation procedure must not be run against an existing database."
+    : null};
   if(!protectedAuthentication){
-    const {rows:[{internal_finance_enabled}]}=await db.query(
-      "SELECT internal_finance_enabled FROM public.financial_settings WHERE id=1");
     const checks=Object.fromEntries(Object.entries(state).filter(([key])=>![
       "restricted_runtime","independent_officer_permissions"
     ].includes(key)));
-    return {ready:Object.values(checks).every(Boolean),active:internal_finance_enabled,checks};
+    return {ready:Object.values(checks).every(Boolean),active,checks,reactivation};
   }
   const checks = {
     ...state,
@@ -96,5 +103,5 @@ export async function financeReadiness() {
     protected_write_gateway_qualification: false,
     recovery_qualification: false
   };
-  return { ready: Object.values(checks).every(Boolean), checks };
+  return { ready: Object.values(checks).every(Boolean), active, checks, reactivation };
 }

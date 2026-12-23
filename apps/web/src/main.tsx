@@ -911,8 +911,8 @@ function ModulePage({name, token, adminId
       <><Master0607 key={name} name={name} token={token}/>{name==="Employee Management"&&<EmployeeManagement token={token}/>}</> :
       ["All Collections","Approved Collections","Pending Collections","Rejected Collections",
        "Donations","Print Donation Slip","Donations & Collections","Agent Fund","Collection Reports",
-       "Financial Settings"].includes(name) ?
-      (name === "Financial Settings" ? <AdminFinancialConfig key={name} name={name} token={token}/> : <Financial adminId={adminId} key={name} name={name} token={token}/>) :
+       "Financial Settings","Financial Activation"].includes(name) ?
+      <><Financial adminId={adminId} key={name} name={name} token={token}/>{name==="Financial Settings"&&<AdminFinancialConfig key={name+"-policy-drafts"} name={name} token={token}/>}</> :
       (yojanaPages.includes(name)||name==="Yojana Donation") ? <AdminYojanaWorkspace key={name} pageName={name} token={token}/> :
       name==="Death Claim" ? <DeathClaimWorkspace key={name} token={token} mode="admin"/> :
       ["Claim Overview","Pending Claims","Approved Claims","Rejected Claims","Claim History"].includes(name) ? <>
@@ -1129,6 +1129,7 @@ function PortalRouter() {
     navigate("/agent/dashboard");
   }
   function agentLogout(){
+    if(agentSession) void api("/auth/logout",agentSession.token,{method:"POST"}).catch(()=>{});
     try{localStorage.removeItem("ghhf_agent_session");localStorage.removeItem(AGENT_TOKEN_KEY);}catch{}
     setAgentSession(null);
     navigate("/agent/login");
@@ -1155,6 +1156,7 @@ function PortalRouter() {
     navigate("/sub-agent/dashboard");
   }
   function subAgentLogout(){
+    if(subAgentSession) void api("/auth/logout",subAgentSession.token,{method:"POST"}).catch(()=>{});
     try{localStorage.removeItem("ghhf_subagent_session");localStorage.removeItem(SUBAGENT_TOKEN_KEY);}catch{}
     setSubAgentSession(null);
     navigate("/sub-agent/login");

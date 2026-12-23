@@ -20,7 +20,7 @@ export function AdminFinancialConfig({ token }: Props) {
   return (
     <section className="panel admin-fund-config">
       <header className="panel-header">
-        <h2><ShieldCheck size={20} /> Financial Configuration (ADMIN)</h2>
+        <h2><ShieldCheck size={20} /> Financial Policy Drafts (ADMIN)</h2>
         <div className="header-actions">
           <button className="secondary" onClick={reset}><RotateCcw size={15} /> Reset</button>
           <button className="primary" onClick={saveDraft}><Save size={15} /> Save Draft</button>

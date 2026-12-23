@@ -159,7 +159,9 @@ router.patch("/broadcast/providers/:channel",route(async(req,res)=>{
 }));
 
 router.get("/donations/consents",route(async(req,res)=>{
-  const {rows}=await db.query("SELECT channel,consented,updated_at FROM notification_consents WHERE user_id=$1",[req.user.id]);
+  const {rows}=protectedAuthentication
+    ? await db.query("SELECT channel,consented,updated_at FROM ghhf_workspace.notification_consents($1,$2)",[req.user.id,req.sessionId])
+    : await db.query("SELECT channel,consented,updated_at FROM notification_consents WHERE user_id=$1",[req.user.id]);
   res.json({rows});
 }));
 
@@ -183,19 +185,25 @@ router.get("/donations/requests",route(async(req,res)=>{
   const search=typeof req.query.q==="string"?req.query.q.trim().slice(0,100):"";
   const record=typeof req.query.record==="string"&&uuid.test(req.query.record)?req.query.record:null;
   const values=[req.user.id,req.user.role_code==="ADMIN"&&req.query.mine!=="true",status,`%${search}%`,pageSize,offset,includeQaFixtures(req),record];
+  // Restricted Agents cannot read attachment rows directly. Count only their
+  // own files through the session-validated capability, without exposing bytes.
+  const ownAgentFiles=protectedAuthentication&&req.user.role_code!=="ADMIN";
+  const fileCount=ownAgentFiles
+    ? "ghhf_workspace.agent_donation_file_count($1,$9,r.id)"
+    : "(SELECT count(*)::int FROM donation_request_files f WHERE f.request_id=r.id)";
   const result=await db.query(
     `SELECT r.id,r.requester_id,(SELECT u.full_name FROM users u WHERE u.id=r.requester_id) AS requester_name,r.requester_role,r.title,r.purpose,r.description,
             r.requested_amount::text,r.starts_at,r.ends_at,r.status,r.submitted_at,
             r.approved_by,r.approved_at,r.rejected_by,r.rejected_at,r.decision_reason,
             r.campaign_id,r.created_at,r.updated_at,
-            (SELECT count(*)::int FROM donation_request_files f WHERE f.request_id=r.id) AS file_count
+            ${fileCount} AS file_count
      FROM donation_requests r
      WHERE (r.requester_id=$1 OR ($2 AND r.status<>'DRAFT'))
        AND ($3::text IS NULL OR r.status=$3 OR ($3='APPROVED' AND r.approved_at IS NOT NULL))
        AND ($4='%%' OR r.title ILIKE $4 OR r.purpose ILIKE $4)
        AND public.qa_fixture_visible('request',r.id,$7) AND ($8::uuid IS NULL OR r.id=$8)
      ORDER BY r.created_at DESC LIMIT $5 OFFSET $6`,
-    values
+    ownAgentFiles?[...values,req.sessionId]:values
   );
   const count=await db.query(
     `SELECT count(*)::int AS total FROM donation_requests r
@@ -432,19 +440,25 @@ router.get("/donations/campaigns",route(async(req,res)=>{
   const {page,pageSize,offset}=pageOptions(req);
   const status=typeof req.query.status==="string"?req.query.status:null;
   const search=typeof req.query.q==="string"?req.query.q.trim().slice(0,100):"";
+  // The FK guarantees image_file_id references an existing file; Agents only
+  // need that ID, never attachment rows or ADMIN classification history.
+  const agentRead=protectedAuthentication&&req.user.role_code!=="ADMIN";
+  const classificationFields=agentRead
+    ? "NULL::timestamptz AS classified_at,NULL::uuid AS classified_by,NULL::text AS classification_reason"
+    : "CASE WHEN $3 THEN h.classified_at END AS classified_at,CASE WHEN $3 THEN h.actor_id END AS classified_by,CASE WHEN $3 THEN h.reason END AS classification_reason";
+  const imageField=agentRead?"c.image_file_id":"f.id";
+  const metadataJoins=agentRead?"":`LEFT JOIN donation_request_files f ON f.id=c.image_file_id
+     LEFT JOIN campaign_classification_history h ON h.campaign_id=c.id`;
   const result=await db.query(
     `SELECT c.id,c.request_id,c.title,c.purpose,c.description,c.target_amount::text,
             c.starts_at,c.ends_at,c.status,c.created_at,c.audience_roles,c.fund_classification,
-            CASE WHEN $3 THEN h.classified_at END AS classified_at,
-            CASE WHEN $3 THEN h.actor_id END AS classified_by,
-            CASE WHEN $3 THEN h.reason END AS classification_reason,
+            ${classificationFields},
             (SELECT count(*)::int FROM users u WHERE u.active AND u.role_code=ANY(c.audience_roles)) AS eligible_recipients,
-            f.id AS image_file_id,
+            ${imageField} AS image_file_id,
             COALESCE(collected.amount,0)::text AS collected_amount,
             GREATEST(c.target_amount-COALESCE(collected.amount,0),0)::text AS remaining_amount
      FROM donation_campaigns c
-     LEFT JOIN donation_request_files f ON f.id=c.image_file_id
-     LEFT JOIN campaign_classification_history h ON h.campaign_id=c.id
+     ${metadataJoins}
      LEFT JOIN LATERAL (
        SELECT sum(d.amount) AS amount
        FROM financial_donations d

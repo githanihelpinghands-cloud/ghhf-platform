@@ -2,7 +2,7 @@ import { validBirthDate } from "./cardProfileFields.js";
 import { issueApprovedIdentityCard, issueRegistrationCard, recordRegistrationCardRequest } from "./identityCards.js";
 import express from "express";
 import { db } from "./db.js";
-import { authenticate, adminOnly } from "./auth.js";
+import { authenticate, adminOnly, protectedAuthentication } from "./auth.js";
 import bcrypt from "bcryptjs";
 import {createHash,randomUUID} from "node:crypto";
 
@@ -594,6 +594,11 @@ router.get("/salary",authenticate,async(req,res)=>{
 router.get("/incentives",authenticate,async(req,res)=>{
   if(req.user.role_code!=="EMPLOYEE") return res.sendStatus(403);
   try {
+    if(protectedAuthentication){
+      const {rows}=await db.query(`SELECT id,rule_name,calculated_amount,approval_status,approval_at
+        FROM ghhf_workspace.employee_own_incentives($1,$2) ORDER BY created_at DESC`,[req.user.id,req.sessionId]);
+      return res.json({incentives:rows});
+    }
     const {rows}=await db.query(`SELECT r.id,p.calculation_method AS rule_name,r.calculated_amount,r.approval_status,r.approval_at
       FROM employee_incentive_records r JOIN employee_incentive_rules p ON p.id=r.incentive_rule_id
       WHERE r.employee_id=$1 ORDER BY r.created_at DESC`,[req.user.id]);
@@ -800,7 +805,9 @@ router.get("/attendance/evidence/:id",authenticate,async(req,res)=>{
   if(!uuid.test(req.params.id)) return res.sendStatus(400);
   try{
     if(!await permitted(req.user,"EMPLOYEE_RECORD_ATTENDANCE",true)) return res.sendStatus(403);
-    const {rows:[file]}=await db.query(`SELECT content,mime_type FROM employee_attendance_evidence
+    const {rows:[file]}=protectedAuthentication
+      ? await db.query('SELECT content,mime_type FROM ghhf_workspace.attendance_evidence_file($1,$2,$3)',[req.user.id,req.sessionId,req.params.id])
+      : await db.query(`SELECT content,mime_type FROM employee_attendance_evidence
       WHERE id=$1 AND content IS NOT NULL AND mime_type IN ('image/jpeg','image/png')`,[req.params.id]);
     if(!file) return res.sendStatus(404);
     res.set("Cache-Control","no-store");

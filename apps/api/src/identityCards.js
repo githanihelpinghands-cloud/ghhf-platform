@@ -5,6 +5,7 @@ import { db } from "./db.js";
 import { authenticate, adminOnly } from "./auth.js";
 import { renderIdentityCard, rendererRevision, titles } from "./identityCardRenderer.js";
 import { validBirthDate } from "./cardProfileFields.js";
+import { vercelRuntime, deferredWorkload } from './serverlessRuntime.js';
 
 const router = Router();
 const roles = Object.keys(titles);
@@ -133,6 +134,7 @@ export function recordRegistrationCardRequest(client,owner,actor) {
   return audit(client,actor,owner,"IDENTITY_CARD_REGISTRATION_QUEUED",{});
 }
 export async function issueRegistrationCard(owner,actor) {
+  if(vercelRuntime)return {state:'retry_pending',deferred:true};
   try {
     return await issueApprovedIdentityCard(owner,actor);
   } catch (error) {
@@ -144,6 +146,7 @@ export async function issueRegistrationCard(owner,actor) {
   }
 }
 export async function retryRegistrationCards() {
+  if(vercelRuntime)return;
   const {rows} = await db.query(profiles + `
     SELECT p.id,pending.actor_id FROM people p JOIN LATERAL (
       SELECT actor_id,created_at FROM audit_logs WHERE entity_type='identity_card' AND entity_id=p.id::text
@@ -154,6 +157,7 @@ export async function retryRegistrationCards() {
   for (const {id,actor_id} of rows) await issueRegistrationCard(id,actor_id);
 }
 export function queueApprovedIdentityCard(owner,actor) {
+  if(vercelRuntime)return;
   void issueApprovedIdentityCard(owner,actor).catch((error) =>
     console.error("Identity card issuance deferred",{code:error.code || error.name}));
 }
@@ -182,6 +186,7 @@ async function lockedProfile(client,id) {
   return p;
 }
 async function generate(owner,actor,mode,reason) {
+  if(vercelRuntime)throw deferredWorkload('Browser-based identity-card generation');
   return transaction(async (client) => {
     const p = await lockedProfile(client,owner);
     if (mode === "reissue" ? p.state !== "revoked" : p.state === "revoked") {

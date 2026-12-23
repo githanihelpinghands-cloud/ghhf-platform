@@ -1,4 +1,5 @@
 import {z} from 'zod';
+import {configuredOrigin} from './deployment-origins';
 
 export const collectionKeys = ['management','team','projects','impact','gallery','news','achievements','certifications','testimonials','transparency','beti-yojana','shaadi-yojana','campaigns','events','contact','announcements','hero','homepage','work','about','president','mission','objectives','solutions','company','social','navigation','footer','seo'] as const;
 export type Collection = typeof collectionKeys[number];
@@ -25,8 +26,8 @@ const response=z.object({items:list});
 const homepage=z.object({groups:z.record(z.string(),list)});
 export const validCollection=(name:string)=>collectionKeys.includes(name as Collection);
 export function publicApiUrl(path:string){
-  const origin=process.env.GHHF_PUBLIC_API_ORIGIN;
-  return origin&&/^http:\/\/(localhost|127\.0\.0\.1):400[12]$/.test(origin)?new URL('/api/public/website/'+path,origin):undefined;
+  const origin=configuredOrigin('GHHF_PUBLIC_API_ORIGIN');
+  return origin?new URL('/api/public/website/'+path,origin):undefined;
 }
 
 

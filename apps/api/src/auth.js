@@ -37,7 +37,7 @@ export async function authenticate(req,res,next) {
     req.user=result.rows[0];
     req.sessionId=payload.sid;
     if(protectedAuthentication && req.method==='GET' && (req.user.role_code==='ADMIN' ||
-       (req.user.role_code==='EMPLOYEE' && req.originalUrl.split('?')[0]==='/api/employee/dashboard/overview'))) {
+       (req.user.role_code==='EMPLOYEE' && /^\/api\/employee\/(?:dashboard\/overview|attendance\/history|tasks(?:\/[^/]+\/history)?|leave\/(?:types|requests)|salary|incentives|documents(?:\/[^/]+\/download)?|id-card\/status)\/?$/.test(req.originalUrl.split('?')[0])))) {
       return readSession.run([req.user.id,payload.sid],next);
     }
     next();

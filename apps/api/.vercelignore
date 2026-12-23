@@ -1,0 +1,12 @@
+.env*
+node_modules
+qualified-*/
+qa-*/
+recovery-*/
+src/seed.js
+src/broadcastWorker.js
+src/master18DeathClaim.js
+src/master20MembershipActivation.js
+*.log
+*.dump
+*.backup

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "express",
+  "installCommand": "npm ci --omit=dev --ignore-scripts",
+  "buildCommand": "node scripts/check-build.mjs",
+  "functions": {
+    "src/server.js": {
+      "maxDuration": 60,
+      "includeFiles": "src/assets/**",
+      "excludeFiles": "{src/identityCardRenderer.browser.js,src/broadcastWorker.js,src/seed.js}"
+    }
+  }
+}

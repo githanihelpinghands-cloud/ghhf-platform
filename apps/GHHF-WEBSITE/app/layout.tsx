@@ -1,4 +1,5 @@
 import type {Metadata} from 'next';
+import {dashboardOrigin as getDashboardOrigin} from '../lib/deployment-origins';
 import Link from 'next/link';
 import {connection} from 'next/server';
 import {Header} from '../components/Header';
@@ -30,7 +31,7 @@ export async function generateMetadata():Promise<Metadata>{
 const themeInit="try{var t=localStorage.getItem('ghhf-theme');document.documentElement.dataset.theme=t==='light'||t==='dark'?t:'light'}catch(e){}";
 export default async function RootLayout({children}:{children:React.ReactNode}){
  await connection();
- const dashboardOrigin='http://localhost:'+(process.env.GHHF_DASHBOARD_PORT==='5175'?'5175':'5174');
+ const dashboardOrigin=getDashboardOrigin();
  const [contacts,social,navigation,footerLinks]=await Promise.all([published('contact'),published('social'),published('navigation'),published('footer')]);
  const navLabels=Object.fromEntries(navigation.items.flatMap(item=>item.href?[[item.href,item.title]]:[]));
  const footerLabels=new Map(footerLinks.items.map(item=>[item.href,item.title]));

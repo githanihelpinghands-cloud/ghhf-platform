@@ -710,9 +710,9 @@ router.get("/sub-agents/:id", authenticate, requireAgentOrSubAgent, route(async 
         return res.status(403).json({ message: "Sub-Agent not in your network" });
     }
     
-    const result = await pool.query(`
-        SELECT * FROM agent_sub_agent_directory WHERE sub_agent_id = $1
-    `, [subAgentId]);
+    const result = protectedAuthentication
+        ? await pool.query('SELECT * FROM ghhf_workspace.agent_sub_agent_directory($1,$2,$3)',[req.user.id,req.sessionId,subAgentId])
+        : await pool.query('SELECT * FROM agent_sub_agent_directory WHERE sub_agent_id=$1',[subAgentId]);
     
     if (!result.rowCount) {
         return res.status(404).json({ message: "Sub-Agent not found" });
@@ -1822,28 +1822,32 @@ router.get("/fund", authenticate, requireAgentOrSubAgent, route(async (req, res)
 
 // Get ID Card
 router.get("/documents/id-card", authenticate, requireAgentOrSubAgent, route(async (req, res) => {
+    const scopedTemplates=protectedAuthentication;
+    const templateSource=scopedTemplates?'ghhf_workspace.agent_id_card_templates($1,$2)':'document_templates';
+    const templateArgs=scopedTemplates?[req.user.id,req.sessionId]:[req.user.id];
     // Get latest approved ID card or generate from template
     const result = await pool.query(`
         SELECT ad.*, dt.template_html, dt.template_css, dt.placeholders
         FROM agent_documents ad
-        JOIN document_templates dt ON dt.id = ad.template_id
+        JOIN ${templateSource} dt ON dt.id = ad.template_id
         WHERE ad.agent_user_id = $1 AND ad.document_type = 'ID_CARD'
         ORDER BY ad.issued_at DESC LIMIT 1
-    `, [req.user.id]);
+    `, templateArgs);
     
     if (result.rowCount && result.rows[0].status === 'APPROVED') {
         return res.json({
             document: result.rows[0],
-            placeholders: JSON.parse(result.rows[0].placeholders || '{}')
+            placeholders: typeof result.rows[0].placeholders==='string'
+                ? JSON.parse(result.rows[0].placeholders || '{}') : result.rows[0].placeholders || {}
         });
     }
     
     // Generate from draft template
     const templateResult = await pool.query(`
-        SELECT * FROM document_templates 
+        SELECT * FROM ${templateSource}
         WHERE document_type = 'ID_CARD' AND is_draft = TRUE
         ORDER BY version DESC LIMIT 1
-    `);
+    `, scopedTemplates?templateArgs:undefined);
     
     if (!templateResult.rowCount) {
         return res.status(404).json({ message: "ID Card template not available" });
@@ -1867,26 +1871,33 @@ router.get("/documents/id-card", authenticate, requireAgentOrSubAgent, route(asy
 
 // Get Appointment Letter
 router.get("/documents/appointment-letter", authenticate, requireAgentOrSubAgent, route(async (req, res) => {
+    const scopedTemplates=protectedAuthentication&&['AGENT','SUB_AGENT'].includes(req.user.role_code);
+    const templateSource=scopedTemplates
+        ? 'ghhf_workspace.agent_appointment_templates($1,$2)'
+        : 'document_templates';
+    const templateArgs=scopedTemplates?[req.user.id,req.sessionId]:[req.user.id];
     const result = await pool.query(`
         SELECT ad.*, dt.template_html, dt.template_css, dt.placeholders
         FROM agent_documents ad
-        JOIN document_templates dt ON dt.id = ad.template_id
+        JOIN ${templateSource} dt ON dt.id = ad.template_id
         WHERE ad.agent_user_id = $1 AND ad.document_type = 'APPOINTMENT_LETTER'
         ORDER BY ad.issued_at DESC LIMIT 1
-    `, [req.user.id]);
+    `, templateArgs);
     
     if (result.rowCount && result.rows[0].status === 'APPROVED') {
         return res.json({
             document: result.rows[0],
-            placeholders: JSON.parse(result.rows[0].placeholders || '{}')
+            placeholders: typeof result.rows[0].placeholders==='string'
+                ? JSON.parse(result.rows[0].placeholders || '{}')
+                : result.rows[0].placeholders || {}
         });
     }
     
     const templateResult = await pool.query(`
-        SELECT * FROM document_templates 
+        SELECT * FROM ${templateSource}
         WHERE document_type = 'APPOINTMENT_LETTER' AND is_draft = TRUE
         ORDER BY version DESC LIMIT 1
-    `);
+    `, scopedTemplates?templateArgs:undefined);
     
     if (!templateResult.rowCount) {
         return res.status(404).json({ message: "Appointment Letter template not available" });

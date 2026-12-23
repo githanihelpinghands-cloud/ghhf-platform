@@ -1,4 +1,4 @@
-import officialLogo from "../../branding/GHHF_OFFICIAL_LOGO.png";
+import officialLogo from "./deployment-assets/foundation.png";
 
 export {officialLogo};
 

@@ -35,7 +35,7 @@ export const navigation = [
   {group: "Collection Management", pages: ["All Collections","Approved Collections","Pending Collections","Rejected Collections","Collection Reports"]},
   {group: "Donation & Fundraising", pages: ["Donation Overview","Raise Donation Request","All Donation Requests","Pending Donation Requests","Approved Donation Requests","Rejected Donation Requests","Active Donation Campaigns","Completed Campaigns","Donations","Print Donation Slip","Donation Progress","Donation Reports"]},
   {group: "Broadcast Management", pages: ["Broadcast Overview","Broadcasts","Audience Management","Message Templates","Popup Management","Broadcast Schedule","Broadcast History","Broadcast Settings","Broadcast Provider Configuration"]},
-  {group: "Financial Management", pages: ["Finance Dashboard","Donations & Collections","Agent Fund","Financial Settings","Agent Withdrawal","Customer Withdrawal"]},
+  {group: "Financial Management", pages: ["Finance Dashboard","Donations & Collections","Agent Fund","Financial Activation","Financial Settings","Agent Withdrawal","Customer Withdrawal"]},
   {group: "Yojana Management", pages: [...yojanaPages.filter(page=>page!=="Yojana Settings"),"Yojana Donation","Yojana Settings"]},
   {group: "Claims Management", pages: ["Claim Overview","Death Claim","His Claim","Pending Claims","Approved Claims","Rejected Claims","Claim History"]},
   {group: "Events & Activities", pages: ["Upcoming Events","Seat Booked","Participant List","All Activity"]},

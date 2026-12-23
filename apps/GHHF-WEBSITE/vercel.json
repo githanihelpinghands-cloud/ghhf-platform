@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "installCommand": "npm ci",
+  "buildCommand": "node scripts/vercel-build-guard.mjs GHHF_PUBLIC_API_ORIGIN GHHF_DASHBOARD_ORIGIN && npm run build -- --webpack"
+}

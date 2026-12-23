@@ -1272,7 +1272,7 @@ router.patch("/settings", requireFinance("finance.settings.update"), route(async
             assignments.push(`${field}=$${values.length}`);
         }
     }
-    if (body.internal_finance_enabled === true && protectedAuthentication) fail(409,"Use the local activation procedure");
+    if (body.internal_finance_enabled === true && protectedAuthentication) fail(409,"Reactivation is locked pending owner-approved qualification and implementation");
     if (Object.hasOwn(body, "internal_finance_enabled")) {
         if (typeof body.internal_finance_enabled !== "boolean") {
             fail(400, "Invalid internal finance setting");

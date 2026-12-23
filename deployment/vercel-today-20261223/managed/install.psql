@@ -1,0 +1,10 @@
+\set ON_ERROR_STOP on
+-- Owner-approved managed database install only. No startup/build hooks execute it.
+\ir 001-provider-roles.sql
+\ir 010-schema.sql
+\ir 012-end-provisioning.sql
+\ir 015-installation-marker.sql
+\ir 020-current-reader.sql
+\ir 030-reference-catalogs.sql
+\ir 040-verify-fresh.sql
+\ir 045-finalize.sql

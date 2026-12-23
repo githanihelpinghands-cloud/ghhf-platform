@@ -30,15 +30,16 @@ import { db, audit } from "./db.js";
 import { authenticate, adminOnly, protectedAuthentication } from "./auth.js";
 import adminProfiles from "./adminProfiles.js";
 import adminCollections from "./adminCollections.js";
+import { vercelRuntime, verifyManagedRuntime, configuredBrowserOrigins } from './serverlessRuntime.js';
 
 const expectedDatabase=process.env.EXPECTED_DATABASE ||
   (process.env.PORT==="4001"?"ghhf_v2":
    process.env.PORT==="4002"?"ghhf_finance_qa":null);
 const expectedRuntimeRole=process.env.EXPECTED_RUNTIME_ROLE;
-if(expectedRuntimeRole&&!process.env.EXPECTED_DATABASE) {
+if(expectedRuntimeRole&&!process.env.EXPECTED_DATABASE&&!vercelRuntime) {
   throw new Error("Restricted runtime requires an explicit database target");
 }
-if(expectedDatabase) {
+if(expectedDatabase && !vercelRuntime) {
   const {rows:[identity]}=await db.query(`
     SELECT current_database() AS database_name, current_user AS effective_role,
            session_user AS login_role, r.rolsuper, r.rolcreaterole, r.rolcreatedb,
@@ -59,16 +60,31 @@ if(expectedDatabase) {
 }
 
 const app=express();
-const redis=new Redis(process.env.REDIS_URL,{
+const redis=vercelRuntime ? null : new Redis(process.env.REDIS_URL,{
   maxRetriesPerRequest:1
 });
 
-redis.on("error",()=>{});
+redis?.on("error",()=>{});
 
 app.disable("x-powered-by");
 app.use(helmet());
-app.use(cors({origin:process.env.CLIENT_ORIGIN}));
+if(vercelRuntime)app.set('trust proxy',1);
+app.use(cors({origin:vercelRuntime ? (origin,callback)=>{
+  try {
+    const allowed=configuredBrowserOrigins();
+    if(!origin || allowed.has(origin))return callback(null,Boolean(origin));
+    return callback(Object.assign(new Error('Browser origin denied'),{status:403}));
+  }catch {return callback(Object.assign(new Error('Browser origin configuration unavailable'),{status:503}));}
+} : process.env.CLIENT_ORIGIN}));
 app.use(express.json({limit:"8mb"}));
+if(vercelRuntime)app.use(async(req,res,next)=>{
+  try { await verifyManagedRuntime(db.query.bind(db)); }
+  catch(error) {
+    console.error('Managed database readiness unavailable',{code:error.code || 'NOT_VERIFIED'});
+    return res.status(503).json({message:'Fresh managed database connectivity and configuration are not verified'});
+  }
+  next();
+});
 
 const loginLimiter=rateLimit({
   windowMs:15*60*1000,
@@ -110,12 +126,13 @@ app.use("/api/employee", employeeDashboardRouter);
 app.get("/api/health",async(req,res)=>{
   try {
     const identity=await db.query("SELECT current_database() AS database_name");
-    await redis.ping();
+    if(!vercelRuntime)await redis.ping();
     res.json({
       status:"ok",
       project:"GHHF",
       database:identity.rows[0].database_name,
-      redis:"connected"
+      redis:vercelRuntime ? "deferred" : "connected",
+      ...(vercelRuntime ? {background_jobs:"deferred",browser_pdf:"deferred",backup_jobs:"deferred"} : {})
     });
   } catch {
     res.status(503).json({status:"unavailable"});
@@ -481,6 +498,7 @@ app.get("/api/admin/backups",authenticate,adminOnly,async(req,res,next)=>{
 });
 
 app.post("/api/admin/backups",authenticate,adminOnly,async(req,res,next)=>{
+  if(vercelRuntime)return res.status(501).json({message:'Backup execution is deferred pending serverless qualification'});
   const backupId=randomUUID();
   const fileName=`ghhf_${new Date().toISOString().replace(/[:.]/g,"-")}_${backupId}.dump`;
   const target=path.join(privateBackupRoot,fileName);
@@ -527,6 +545,7 @@ app.post("/api/admin/backups",authenticate,adminOnly,async(req,res,next)=>{
 });
 
 app.get("/api/admin/backups/:id/download",authenticate,adminOnly,async(req,res,next)=>{
+  if(vercelRuntime)return res.status(501).json({message:'Filesystem backup downloads are deferred pending serverless qualification'});
   try {
     const result=await db.query(
       `SELECT file_name,storage_path,size_bytes,sha256
@@ -693,6 +712,8 @@ app.use((req,res)=>{
 });
 
 app.use((err,req,res,next)=>{
+  if(vercelRuntime && err.code==='WORKLOAD_DEFERRED')return res.status(501).json({message:err.message});
+  if(vercelRuntime && [403,503].includes(err.status))return res.status(err.status).json({message:err.status===403?'Browser origin denied':'Service configuration unavailable'});
   if(err.type==="entity.too.large")return res.status(413).json({message:"Upload exceeds the allowed size"});
   if(err.type==="entity.parse.failed")return res.status(400).json({message:"Invalid JSON request"});
   if(req.path==="/api/employee/login")console.error("Employee login failed",{code:typeof err.code==="string"?err.code:"UNEXPECTED"});
@@ -701,6 +722,7 @@ app.use((err,req,res,next)=>{
 });
 
 const port=Number(process.env.PORT);
+if(!vercelRuntime) {
 app.listen(port,"127.0.0.1",()=>{
   console.log(`GHHF API running at http://localhost:${port}/api`);
 });
@@ -720,3 +742,6 @@ if(!protectedAuthentication) {
   donationSchedulerTimer.unref();
   runScheduler();
 }
+}
+
+export default app;

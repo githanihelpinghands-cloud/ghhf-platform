@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "installCommand": "npm ci",
+  "buildCommand": "node scripts/vercel-build-guard.mjs VITE_GHHF_API_ORIGIN && npm run build",
+  "outputDirectory": "dist",
+  "headers": [{"source":"/(.*)","headers":[
+    {"key":"X-Content-Type-Options","value":"nosniff"},
+    {"key":"X-Frame-Options","value":"DENY"},
+    {"key":"Referrer-Policy","value":"same-origin"},
+    {"key":"X-Robots-Tag","value":"noindex, nofollow"}
+  ]}]
+}

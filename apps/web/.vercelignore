@@ -1,0 +1,7 @@
+.env*
+node_modules
+dist*
+qualified-*/
+*.log
+*.dump
+*.backup
