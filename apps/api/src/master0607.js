@@ -2,11 +2,49 @@ import { validBirthDate } from "./cardProfileFields.js";
 import { queueApprovedIdentityCard } from "./identityCards.js";
 import express from "express";
 import bcrypt from "bcryptjs";
+import crypto from "node:crypto";
 import { db as pool } from "./db.js";
 import { authenticate, adminOnly } from "./auth.js";
 
 const router = express.Router();
 router.use(authenticate);
+
+const AGENT_PHOTO_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+const MAX_PHOTO_BYTES = 5242880;
+
+function detectPhotoMime(buffer) {
+  if (
+    buffer.length >= 3 &&
+    buffer[0] === 0xff &&
+    buffer[1] === 0xd8 &&
+    buffer[2] === 0xff
+  ) return "image/jpeg";
+  if (
+    buffer.length >= 8 &&
+    buffer.subarray(0, 8).equals(
+      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+    )
+  ) return "image/png";
+  if (
+    buffer.length >= 12 &&
+    buffer.subarray(0, 4).equals(Buffer.from([0x52, 0x49, 0x46, 0x46])) &&
+    buffer.subarray(8, 12).equals(Buffer.from([0x57, 0x45, 0x42, 0x50]))
+  ) return "image/webp";
+  return null;
+}
+
+function validatePhotoBuffer(mimeType, buffer) {
+  if (!AGENT_PHOTO_MIME_TYPES.has(mimeType)) {
+    fail(400, "Agent photograph must be a JPEG, PNG, or WebP image");
+  }
+  if (!Buffer.isBuffer(buffer) || buffer.length < 1 || buffer.length > MAX_PHOTO_BYTES) {
+    fail(400, "Photograph size must be between 1 byte and 5 MB");
+  }
+  const detected = detectPhotoMime(buffer);
+  if (!detected || detected !== mimeType) {
+    fail(400, "Uploaded file does not match the declared image type");
+  }
+}
 
 const catalog = {
     agents: "directory.agents.read",
@@ -494,6 +532,30 @@ router.post("/agents",route(async(req,res)=>{
             [user.id,phone(b.phone),text(b.address,500),area,level,parent],
             "Profile creation failed"
         );
+
+        if (b.photograph_base64) {
+            const photoBuffer = Buffer.from(b.photograph_base64, "base64");
+            const photoMime = text(b.photograph_mime_type, 60, true)?.toLowerCase();
+            const photoFileName = text(b.photograph_filename, 180, true);
+            validatePhotoBuffer(photoMime, photoBuffer);
+            const photoHash = crypto.createHash("sha256").update(photoBuffer).digest("hex");
+            await client.query(
+                `INSERT INTO member_kyc_documents
+                 (user_id, document_type, original_name, mime_type, file_data, file_size, sha256, status, uploaded_by)
+                 VALUES ($1, 'PHOTOGRAPH', $2, $3, $4, $5, $6, 'PENDING', $7)
+                 ON CONFLICT (user_id, document_type, sha256)
+                 DO UPDATE SET
+                   original_name = EXCLUDED.original_name,
+                   mime_type = EXCLUDED.mime_type,
+                   file_data = EXCLUDED.file_data,
+                   file_size = EXCLUDED.file_size,
+                   status = 'PENDING',
+                   reviewed_by = NULL,
+                   review_reason = NULL,
+                   reviewed_at = NULL`,
+                [user.id, photoFileName, photoMime, photoBuffer, photoBuffer.length, photoHash, actor(req)]
+            );
+        }
 
         // Grant the Agent portal its baseline read permissions so every newly
         // registered Agent can use the workspace immediately (idempotent).

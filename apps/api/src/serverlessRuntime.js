@@ -49,15 +49,61 @@ export const MANAGED_READINESS_SQL = `
 
 export async function verifyManagedRuntime(query, env = process.env) {
   if (!env.DATABASE_URL || env.EXPECTED_DATABASE !== 'ghhf_live' || env.EXPECTED_RUNTIME_ROLE !== 'app_role' ||
-      !env.JWT_SECRET || Buffer.byteLength(env.JWT_SECRET) < 32 || !configuredBrowserOrigins(env).size) {
-    throw new Error('Incomplete managed runtime configuration');
+      !env.JWT_SECRET || Buffer.byteLength(env.JWT_SECRET) < 32) {
+    const err = new Error('Incomplete managed runtime configuration');
+    err.code = 'RUNTIME_ENV_INCOMPLETE';
+    throw err;
   }
-  const {rows:[state]} = await query(MANAGED_READINESS_SQL);
-  if (!state || state.database_name !== env.EXPECTED_DATABASE || state.effective_role !== env.EXPECTED_RUNTIME_ROLE ||
-      state.login_role !== env.EXPECTED_RUNTIME_ROLE || state.rolsuper || state.rolcreaterole || state.rolcreatedb ||
-      state.rolreplication || state.rolbypassrls || state.has_memberships ||
-      !state.fresh_installation || !state.finance_locked || !state.flags_locked) {
-    throw new Error('Managed runtime identity or locked fresh installation verification failed');
+  let origins;
+  try { origins = configuredBrowserOrigins(env); } catch {
+    const err = new Error('Browser origin configuration invalid');
+    err.code = 'RUNTIME_ENV_INCOMPLETE';
+    throw err;
+  }
+  if (!origins.size) {
+    const err = new Error('No configured browser origins');
+    err.code = 'RUNTIME_ENV_INCOMPLETE';
+    throw err;
+  }
+  let state;
+  try {
+    const result = await query(MANAGED_READINESS_SQL);
+    state = result?.rows?.[0];
+  } catch (error) {
+    const err = new Error('Database connection or query failed');
+    err.code = 'DATABASE_CONNECTION_FAILED';
+    throw err;
+  }
+  if (!state) {
+    const err = new Error('No runtime state returned');
+    err.code = 'DATABASE_CONNECTION_FAILED';
+    throw err;
+  }
+  if (state.database_name !== env.EXPECTED_DATABASE || state.effective_role !== env.EXPECTED_RUNTIME_ROLE ||
+      state.login_role !== env.EXPECTED_RUNTIME_ROLE) {
+    const err = new Error('Database identity mismatch');
+    err.code = 'DATABASE_IDENTITY_MISMATCH';
+    throw err;
+  }
+  if (state.rolsuper || state.rolcreaterole || state.rolcreatedb || state.rolreplication || state.rolbypassrls || state.has_memberships) {
+    const err = new Error('Runtime role has disallowed privileges or memberships');
+    err.code = 'DATABASE_ROLE_PRIVILEGE_MISMATCH';
+    throw err;
+  }
+  if (!state.fresh_installation) {
+    const err = new Error('Installation marker mismatch');
+    err.code = 'INSTALLATION_MARKER_MISMATCH';
+    throw err;
+  }
+  if (!state.finance_locked) {
+    const err = new Error('Financial locks not engaged');
+    err.code = 'FINANCIAL_LOCK_MISMATCH';
+    throw err;
+  }
+  if (!state.flags_locked) {
+    const err = new Error('Feature flags are not locked');
+    err.code = 'FEATURE_FLAGS_NOT_LOCKED';
+    throw err;
   }
   return state;
 }

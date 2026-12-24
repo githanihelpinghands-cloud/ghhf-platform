@@ -80,7 +80,7 @@ app.use(express.json({limit:"8mb"}));
 if(vercelRuntime)app.use(async(req,res,next)=>{
   try { await verifyManagedRuntime(db.query.bind(db)); }
   catch(error) {
-    console.error('Managed database readiness unavailable',{code:error.code || 'NOT_VERIFIED'});
+    console.error('Managed database readiness unavailable',{code:error.code, category:error.code || 'NOT_VERIFIED', path:req.path, requestId:req.id});
     return res.status(503).json({message:'Fresh managed database connectivity and configuration are not verified'});
   }
   next();

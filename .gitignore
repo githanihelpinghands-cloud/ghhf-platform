@@ -123,3 +123,6 @@ next-env.d.ts
 /deployment/vercel-today-20261223/browser-smoke.mjs
 /deployment/vercel-today-20261223/trace-api.mjs
 /deployment/vercel-today-20261223/safe-tests.mjs
+
+.vercel
+.env*

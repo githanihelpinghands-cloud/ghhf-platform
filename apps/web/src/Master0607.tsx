@@ -1,5 +1,6 @@
 import {Overlay} from "./Overlay";
 import {ProfileLink,ProfileThumbnail} from "./AdminProfile";
+import {Link} from "react-router-dom";
 import React,{useEffect,useState} from "react";
 import {
     Plus,Search,RefreshCw,X,ShieldCheck,
@@ -62,6 +63,10 @@ const configs:Record<string,{endpoint:string;columns:string[];editable:boolean}>
     }
 };
 
+function AgentProfileLink({id,children,className}:{id?:string|null;children:React.ReactNode;className?:string}){
+  return id?<Link className={className} to={"/admin/agent-profile/"+encodeURIComponent(id)}>{children||id}</Link>:<>{children||"Unavailable"}</>;
+}
+
 function label(key:string) {
     return key.replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());
 }
@@ -108,6 +113,8 @@ export default function Master0607({
     const [drawer,setDrawer]=useState(false);
     const [editing,setEditing]=useState<Row|null>(null);
     const [form,setForm]=useState<Row>({});
+    const [photoFile,setPhotoFile]=useState<File|null>(null);
+    const [photoPreview,setPhotoPreview]=useState<string>("");
 
     async function request(path:string,options:RequestInit={}) {
         const response=await fetch(BASE+path,{
@@ -257,6 +264,8 @@ export default function Master0607({
             rank:1,
             active:false
         });
+        setPhotoFile(null);
+        setPhotoPreview("");
         setError("");
         setDrawer(true);
     }
@@ -277,6 +286,12 @@ export default function Master0607({
                 payload[f.key]=f.type==="checkbox"
                     ? Boolean(form[f.key])
                     : form[f.key]??"";
+            }
+
+            if(endpoint==="agents"&&!editing&&form.photograph_base64) {
+                payload.photograph_base64=form.photograph_base64;
+                payload.photograph_mime_type=form.photograph_mime_type;
+                payload.photograph_filename=form.photograph_filename;
             }
 
             await request(
@@ -477,7 +492,7 @@ export default function Master0607({
                                     <td key={c}>
                                         {c==="photo_available"?<ProfileThumbnail id={row.id} token={token} name={row.full_name} available={row.photo_available}/>:
                                           (endpoint==="agents"||endpoint==="employees")&&["full_name","agent_number","employee_number"].includes(c)?
-                                          <ProfileLink id={row.id}>{row[c]}</ProfileLink>:typeof row[c]==="boolean"?
+                                          (endpoint==="agents"?<AgentProfileLink id={row.id}>{row[c]}</AgentProfileLink>:<ProfileLink id={row.id}>{row[c]}</ProfileLink>):typeof row[c]==="boolean"?
                                             <span className={
                                                 "m05-status "+(row[c]?"verified":"rejected")
                                             }>{display(row[c])}</span>
@@ -486,7 +501,8 @@ export default function Master0607({
                                 )}
 
                                 {(config?.editable||endpoint==="employees")&&<td><div className="profile-row-actions">
-                                    {(endpoint==="agents"||endpoint==="employees")&&<ProfileLink id={row.id} className="secondary">View Profile</ProfileLink>}
+                                    {(endpoint==="agents")&&<AgentProfileLink id={row.id} className="secondary">View Profile</AgentProfileLink>}
+                                    {(endpoint==="employees")&&<ProfileLink id={row.id} className="secondary">View Profile</ProfileLink>}
                                     {config?.editable&&<button className="secondary" onClick={()=>open(row)}>
                                         Manage
                                     </button>}
@@ -573,6 +589,40 @@ export default function Master0607({
                             onChange={e=>setForm(v=>({...v,[f.key]:e.target.value}))}
                         />}
                     </label>)}
+
+                    {!editing&&endpoint==="agents"&&<label key="photograph">
+                        Photograph (optional)
+                        <input
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            onChange={event=>{
+                                const file=event.target.files?.[0]||null;
+                                setPhotoFile(file);
+                                if(file) {
+                                    if(file.size>5242880){setError("Maximum file size is 5 MB.");event.target.value="";setPhotoFile(null);setPhotoPreview("");return;}
+                                    const url=URL.createObjectURL(file);
+                                    setPhotoPreview(url);
+                                    const reader=new FileReader();
+                                    reader.onload=()=>{
+                                        const result=reader.result as string;
+                                        const base64=result.split(",")[1]||"";
+                                        setForm(v=>({...v,photograph_base64:base64,photograph_mime_type:file.type,photograph_filename:file.name}));
+                                    };
+                                    reader.readAsDataURL(file);
+                                    setError("");
+                                } else {
+                                    setPhotoFile(null);
+                                    setPhotoPreview("");
+                                    setForm(v=>{
+                                        const {photograph_base64,photograph_mime_type,photograph_filename,...rest}=v;
+                                        return rest;
+                                    });
+                                }
+                            }}
+                        />
+                        {photoPreview&&<img src={photoPreview} alt="Photograph preview" style={{maxWidth:"200px",maxHeight:"200px",marginTop:"8px",display:"block"}}/>}
+                        {photoFile&&<span className="muted">{photoFile.name} ({(photoFile.size/1024).toFixed(1)} KB)</span>}
+                    </label>}
 
                     {!editing&&["agents","employees"].includes(endpoint)&&
                         <p className="muted">

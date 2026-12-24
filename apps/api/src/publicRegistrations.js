@@ -13,7 +13,7 @@ const pinRe = /^[1-9][0-9]{5}$/;
 const GENDERS = new Set(["FEMALE", "MALE", "OTHER", "PREFER_NOT_TO_SAY"]);
 const IDENTITY_SUBTYPES = new Set(["AADHAAR_CARD", "VOTER_ID", "PASSPORT", "DRIVING_LICENCE"]);
 const DOC_TYPES = new Set(["PHOTOGRAPH", "IDENTITY_PROOF", "PAN_CARD", "ADDRESS_PROOF", "OTHER"]);
-const PHOTO_MIME_TYPES = new Set(["image/jpeg", "image/png"]);
+const PHOTO_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const KYC_MIME_TYPES = new Set(["image/jpeg", "image/png", "application/pdf"]);
 const MAX_DOC_BYTES = 5242880;
 const STATUS_TRANSITION_LABELS = new Set([
@@ -149,7 +149,7 @@ function validateFileBuffer(mimeType, buffer, docType) {
     fail(
       400,
       docType === "PHOTOGRAPH"
-        ? "Applicant photograph must be a JPEG or PNG image"
+        ? "Applicant photograph must be a JPEG, PNG, or WebP image"
         : "Document must be a PDF, JPEG, or PNG file"
     );
   }
@@ -164,6 +164,12 @@ function validateFileBuffer(mimeType, buffer, docType) {
     const pngSig = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
     if (buffer.length < 8 || !buffer.subarray(0, 8).equals(pngSig)) {
       fail(400, "Uploaded file does not match a valid PNG image signature");
+    }
+  } else if (mimeType === "image/webp") {
+    if (buffer.length < 12 ||
+        !buffer.subarray(0, 4).equals(Buffer.from([0x52, 0x49, 0x46, 0x46])) || // RIFF
+        !buffer.subarray(8, 12).equals(Buffer.from([0x57, 0x45, 0x42, 0x50]))) {  // WEBP
+      fail(400, "Uploaded file does not match a valid WebP image signature");
     }
   } else if (mimeType === "application/pdf") {
     if (buffer.length < 5 || buffer.subarray(0, 5).toString("ascii") !== "%PDF-") {

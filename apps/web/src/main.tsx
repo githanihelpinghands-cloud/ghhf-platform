@@ -11,6 +11,7 @@ import {installQaNavigationTrace,exportQaNavigationTrace,traceSuppression,withNa
 import {clearDonationIntent,dashboardLoginDestination,qaCampaignPopupControl,setCampaignPresentationSuppressed,isQaPopupSuppressionKey,readQaPopupSuppression,writeQaPopupSuppression} from "./campaignPopupQueue";
 import Master0607 from "./Master0607";
 import AdminProfile from "./AdminProfile";
+import AgentManagementProfile from "./AgentManagementProfile";
 import {Overlay} from "./Overlay";
 import Master05 from "./Master05";
 import Financial from "./Financial";
@@ -1002,6 +1003,7 @@ function Dashboard({
       <Routes>
         <Route path="/admin/sub-admin-management" element={<Navigate to="/admin/sub-admin/profile" replace/>}/>
         <Route path="/admin/profile/:id" element={<AdminProfile key="admin-profile" token={session.token}/>}/>
+        <Route path="/admin/agent-profile/:id" element={<AgentManagementProfile key="agent-profile" token={session.token}/>}/>
         <Route path={CAMPAIGN_DETAILS_PATH+"/:id"} element={<DonationCampaignDetails token={session.token} backTo="/admin/overview"/>}/>
         <Route path="/admin/overview"
           element={<Overview session={session} health={health}/>}/>

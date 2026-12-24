@@ -1,0 +1,9 @@
+backups/**
+releases/**
+deployment/**
+storage/private/**
+secrets/**
+schema-install-log.txt
+**/.env*
+apps/GHHF-WEBSITE/**
+apps/launcher/**

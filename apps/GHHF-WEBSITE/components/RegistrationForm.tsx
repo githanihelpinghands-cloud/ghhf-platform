@@ -147,7 +147,7 @@ export function RegistrationForm({agent,hindi}:{agent:boolean;hindi:boolean}){
     <label>{pick('Approved identity type','मान्य पहचान प्रकार')}<select value={fields.identity_document_type||'AADHAAR_CARD'} onChange={event=>update('identity_document_type',event.target.value)}>
      {identityTypes.map(([value,en,hi])=><option key={value} value={value}>{pick(en,hi)}</option>)}</select></label>
     {categories.map(([category,en,hi])=><label key={category}>{pick(en,hi)}
-     <input type="file" accept={category==='PHOTOGRAPH'?'image/png,image/jpeg':'image/png,image/jpeg,application/pdf'} onChange={event=>{
+      <input type="file" accept={category==='PHOTOGRAPH'?'image/png,image/jpeg,image/webp':'image/png,image/jpeg,application/pdf'} onChange={event=>{
       const file=event.target.files?.[0];if(!file)return;
       if(file.size>5242880||file.size===0){setError(pick('Documents must be between 1 byte and 5 MB.','दस्तावेज़ 1 बाइट से 5 एमबी तक होना चाहिए।'));event.target.value='';return;}
       setFiles(current=>({...current,[category]:file}));setError('');

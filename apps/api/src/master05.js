@@ -439,14 +439,15 @@ router.get("/kyc",route(async(req,res) => {
     }
 
     const result = await pool.query(
-        `SELECT d.id,d.user_id,u.full_name,
+         `SELECT d.id,d.user_id,u.full_name,
                 p.membership_number,d.document_type,v.status AS verification_status,
                 d.original_name,d.mime_type,d.file_size,
                 d.status,d.review_reason,d.reviewed_at,
                 d.created_at
          FROM member_kyc_documents d
          JOIN users u ON u.id=d.user_id
-         JOIN member_profiles p ON p.user_id=d.user_id LEFT JOIN member_verifications v ON v.user_id=d.user_id
+         LEFT JOIN member_profiles p ON p.user_id=d.user_id
+         LEFT JOIN member_verifications v ON v.user_id=d.user_id
          WHERE ($1='ALL' OR d.status=$1) AND ($3::uuid IS NULL OR d.user_id=$3)
          ORDER BY d.created_at DESC,d.id
          LIMIT 25 OFFSET $2`,
@@ -488,6 +489,12 @@ function detectMime(buffer) {
         buffer.subarray(0,5).toString()==="%PDF-"
     ) return "application/pdf";
 
+    if (
+        buffer.length >= 12 &&
+        buffer.subarray(0,4).equals(Buffer.from([0x52,0x49,0x46,0x46])) &&
+        buffer.subarray(8,12).equals(Buffer.from([0x57,0x45,0x42,0x50]))
+    ) return "image/webp";
+
     return null;
 }
 
@@ -517,7 +524,7 @@ router.post(
         const mime = detectMime(req.body);
 
         if (!mime) {
-            fail(415,"Only PDF, JPEG and PNG documents are accepted");
+            fail(415,"Only PDF, JPEG, PNG and WebP documents are accepted");
         }
 
         const hash = crypto.createHash("sha256")
