@@ -439,18 +439,19 @@ router.get("/kyc",route(async(req,res) => {
     }
 
     const result = await pool.query(
-         `SELECT d.id,d.user_id,u.full_name,
-                p.membership_number,d.document_type,v.status AS verification_status,
-                d.original_name,d.mime_type,d.file_size,
-                d.status,d.review_reason,d.reviewed_at,
-                d.created_at
-         FROM member_kyc_documents d
-         JOIN users u ON u.id=d.user_id
-         LEFT JOIN member_profiles p ON p.user_id=d.user_id
-         LEFT JOIN member_verifications v ON v.user_id=d.user_id
-         WHERE ($1='ALL' OR d.status=$1) AND ($3::uuid IS NULL OR d.user_id=$3)
-         ORDER BY d.created_at DESC,d.id
-         LIMIT 25 OFFSET $2`,
+          `SELECT d.id,d.user_id,u.full_name,u.role_code,
+                 p.membership_number,ap.agent_number,d.document_type,v.status AS verification_status,
+                 d.original_name,d.mime_type,d.file_size,
+                 d.status,d.review_reason,d.reviewed_at,
+                 d.created_at
+          FROM member_kyc_documents d
+          JOIN users u ON u.id=d.user_id
+          LEFT JOIN member_profiles p ON p.user_id=d.user_id
+          LEFT JOIN agent_profiles ap ON ap.user_id=d.user_id
+          LEFT JOIN member_verifications v ON v.user_id=d.user_id
+          WHERE ($1='ALL' OR d.status=$1) AND ($3::uuid IS NULL OR d.user_id=$3)
+          ORDER BY d.created_at DESC,d.id
+          LIMIT 25 OFFSET $2`,
         [status,(page-1)*25,memberId]
     );
 
@@ -467,6 +468,72 @@ router.get("/kyc",route(async(req,res) => {
         page,
         pageSize:25
     });
+}));
+
+router.get("/kyc/:id/agent-workspace",route(async(req,res) => {
+    const id = uuid(req.params.id);
+    const agentId = req.query.agent ? uuid(req.query.agent) : null;
+    if (!agentId) fail(400,"Agent identifier is required");
+
+    const {rows:[doc]} = await pool.query(
+        `SELECT d.id,d.user_id,d.document_type,d.original_name,d.mime_type,d.file_size,
+                d.status,d.review_reason,d.reviewed_at,d.created_at,
+                u.full_name,u.email,u.role_code,
+                ap.agent_number
+         FROM member_kyc_documents d
+         JOIN users u ON u.id=d.user_id
+         LEFT JOIN agent_profiles ap ON ap.user_id=u.id
+         WHERE d.id=$1 AND d.user_id=$2`,
+        [id,agentId]
+    );
+    if (!doc) fail(404,"Document not found");
+    if (!["AGENT","SUB_AGENT"].includes(doc.role_code)) fail(400,"User is not an agent");
+    if (!doc.agent_number) fail(404,"Agent profile not found");
+    if (doc.document_type !== "PHOTOGRAPH") fail(400,"Document is not an agent photograph");
+
+    res.json({agent: {
+        id: doc.user_id, full_name: doc.full_name, email: doc.email,
+        role_code: doc.role_code, agent_number: doc.agent_number
+    }, document: {
+        id: doc.id, document_type: doc.document_type, original_name: doc.original_name,
+        mime_type: doc.mime_type, file_size: doc.file_size, status: doc.status,
+        review_reason: doc.review_reason, reviewed_at: doc.reviewed_at, created_at: doc.created_at
+    }});
+}));
+
+router.post("/kyc/:id/agent-review",route(async(req,res) => {
+    const id = uuid(req.params.id);
+    const agentId = uuid(req.body?.agentId);
+    const decision = String(req.body?.decision || "");
+    const reason = text(req.body?.reason,500,decision==="REJECTED");
+
+    if (!["APPROVED","REJECTED"].includes(decision)) fail(400,"Invalid document decision");
+    if (decision === "REJECTED" && !reason) fail(400,"Rejection reason is required");
+
+    await transaction(async(client) => {
+        const {rows:[doc]} = await client.query(
+            `SELECT d.id,d.user_id,d.status,d.document_type,u.role_code,ap.user_id AS has_profile
+             FROM member_kyc_documents d
+             JOIN users u ON u.id=d.user_id
+             LEFT JOIN agent_profiles ap ON ap.user_id=d.user_id
+             WHERE d.id=$1 AND d.user_id=$2 FOR UPDATE OF d,u`,
+            [id,agentId]
+        );
+        if (!doc) fail(404,"Document not found");
+        if (!["AGENT","SUB_AGENT"].includes(doc.role_code)) fail(400,"User is not an agent");
+        if (!doc.has_profile) fail(404,"Agent profile not found");
+        if (doc.document_type !== "PHOTOGRAPH") fail(400,"Document is not an agent photograph");
+        if (doc.status !== "PENDING") fail(409,"Document already reviewed");
+
+        await client.query(
+            `UPDATE member_kyc_documents SET status=$2,review_reason=$3,
+             reviewed_by=$4,reviewed_at=now() WHERE id=$1`,
+            [id,decision,reason,actor(req)]
+        );
+        await audit(client,req,"KYC_"+decision,"KYC",id,{reason,agentId});
+    });
+
+    res.json({message:"Document review recorded"});
 }));
 
 function detectMime(buffer) {
@@ -580,7 +647,8 @@ router.get("/kyc/:id/download",route(async(req,res) => {
     const extension = {
         "application/pdf":"pdf",
         "image/jpeg":"jpg",
-        "image/png":"png"
+        "image/png":"png",
+        "image/webp":"webp"
     }[result.mime_type];
 
     res.set({
@@ -607,14 +675,19 @@ router.post("/kyc/:id/review",route(async(req,res) => {
 
     await transaction(async(client) => {
         const result = await client.query(
-            `SELECT user_id,status
-             FROM member_kyc_documents
-             WHERE id=$1 AND ($2::uuid IS NULL OR user_id=$2) FOR UPDATE`,
+            `SELECT d.user_id,d.status,d.document_type,u.role_code
+             FROM member_kyc_documents d
+             JOIN users u ON u.id=d.user_id
+             WHERE d.id=$1 AND ($2::uuid IS NULL OR d.user_id=$2) FOR UPDATE OF d,u`,
             [id,owner]
         );
 
         if (!result.rowCount) {
             fail(404,"Document not found");
+        }
+
+        if (result.rows[0].document_type === "PHOTOGRAPH" && ["AGENT","SUB_AGENT"].includes(result.rows[0].role_code)) {
+            fail(409,"Use the agent photograph review workflow");
         }
 
         if (result.rows[0].status !== "PENDING") {

@@ -1,5 +1,6 @@
 import MemberDisposition from "./MemberDisposition";
 import MemberVerificationWorkspace from "./MemberVerificationWorkspace";
+import AgentPhotographReviewWorkspace from "./AgentPhotographReviewWorkspace";
 import {useLocation} from "react-router-dom";
 import {Overlay} from "./Overlay";
 import React, {useEffect,useState} from "react";
@@ -57,6 +58,7 @@ export default function Master05({
     const [selected,setSelected] = useState<Row|null>(null);
     const [form,setForm] = useState({...blank});
     const [workspaceMember,setWorkspaceMember]=useState<string>();
+const [agentWorkspace,setAgentWorkspace]=useState<{documentId:string;agentId:string} | null>(null);
     const [disposition,setDisposition]=useState<{memberId?:string}>();
     const [reason,setReason] = useState("");
     const [decision,setDecision] = useState("");
@@ -355,7 +357,11 @@ export default function Master05({
 
                         <td><div className="m05-actions">
                             {isKyc ? <>
-                                <button className={row.verification_status==="VERIFIED"?"secondary":"primary"} onClick={()=>setWorkspaceMember(row.user_id)}>{row.verification_status==="VERIFIED"?"Review KYC":"Verify Member"}</button>
+                                {(row.role_code === "AGENT" || row.role_code === "SUB_AGENT") && row.document_type === "PHOTOGRAPH" ? (
+                                    <button className={row.verification_status==="VERIFIED"?"secondary":"primary"} onClick={()=>setAgentWorkspace({documentId:row.id,agentId:row.user_id})}>Review Photograph</button>
+                                ) : (
+                                    <button className={row.verification_status==="VERIFIED"?"secondary":"primary"} onClick={()=>setWorkspaceMember(row.user_id)}>{row.verification_status==="VERIFIED"?"Review KYC":"Verify Member"}</button>
+                                )}
                                 <button className="secondary" onClick={()=>download(row)}>
                                     <Download size={14}/> Download
                                 </button>
@@ -526,5 +532,7 @@ export default function Master05({
         {disposition&&<MemberDisposition memberId={disposition.memberId} token={token} close={()=>setDisposition(undefined)} onChanged={()=>setVersion(v=>v+1)}/>}
         {workspaceMember&&<MemberVerificationWorkspace key={workspaceMember} memberId={workspaceMember} token={token}
             close={()=>setWorkspaceMember(undefined)} onChanged={()=>setVersion(v=>v+1)}/>}
+{agentWorkspace&&<AgentPhotographReviewWorkspace documentId={agentWorkspace.documentId} agentId={agentWorkspace.agentId} token={token}
+            close={()=>setAgentWorkspace(null)} onChanged={()=>setVersion(v=>v+1)}/>}
     </section>;
 }
