@@ -32,7 +32,20 @@ const datasets={
     WHERE module_key='withdrawals' AND owner=$1`,
   activity:`SELECT id::text,action,entity_type,created_at FROM audit_logs
     WHERE actor_id=$1 OR (entity_type IN ('USER','AGENT','MEMBER') AND entity_id=$1::text)`,
-  kyc:`SELECT id,document_type,original_name,status,reviewed_at,created_at FROM member_kyc_documents WHERE user_id=$1`
+  kyc:`SELECT id,document_type,original_name,status,reviewed_at,created_at FROM member_kyc_documents WHERE user_id=$1`,
+  incentives:`SELECT il.id,il.entry_type,il.source_entity_type,il.amount::text,il.currency,il.status,
+    il.description,il.created_at,il.approved_at,il.related_member_id,il.related_sub_agent_id,
+    coalesce(member.full_name,sub_agent.full_name) AS related_name
+    FROM incentive_ledger il
+    LEFT JOIN users member ON member.id=il.related_member_id
+    LEFT JOIN users sub_agent ON sub_agent.id=il.related_sub_agent_id
+    WHERE il.wallet_user_id=$1`,
+  "donations-made":`SELECT d.id,d.reference,d.amount::text,d.currency,d.purpose,d.payment_method,d.status,
+    d.donated_at AS created_at,d.donor_name,d.created_by
+    FROM financial_donations d WHERE d.donor_user_id=$1`,
+  "donations-recorded":`SELECT d.id,d.reference,d.amount::text,d.currency,d.purpose,d.payment_method,d.status,
+    d.donated_at AS created_at,d.donor_name,d.donor_user_id
+    FROM financial_donations d WHERE d.created_by=$1 AND d.donor_user_id IS DISTINCT FROM $1`
 };
 
 router.get("/:id",async(req,res)=>{
@@ -43,6 +56,13 @@ router.get("/:id",async(req,res)=>{
       ep.employee_number,d.name AS designation,l.name AS agent_level,ar.name AS area,
       coalesce(ap.parent_agent_id,mp.registered_via_agent_id) AS parent_id,parent.full_name AS parent_name,
       parent_profile.phone AS parent_phone,v.status AS kyc_status,
+      iw.lifetime_earnings::text AS incentive_lifetime_earnings,
+      iw.pending_balance::text AS incentive_pending_balance,
+      iw.approved_balance::text AS incentive_approved_balance,
+      iw.available_balance::text AS incentive_available_balance,
+      iw.reserved_withdrawal_amount::text AS incentive_reserved_withdrawal,
+      iw.total_withdrawn::text AS incentive_total_withdrawn,
+      (iw.user_id IS NOT NULL) AS incentive_wallet_provisioned,
       (SELECT coalesce(jsonb_agg(to_jsonb(t) ORDER BY t.status,t.currency),'[]') FROM (
         SELECT c.status,c.currency,count(*)::int AS records,sum(c.amount)::text AS amount
         FROM financial_collections c WHERE c.collector_id=u.id OR c.payer_id=u.id
@@ -61,6 +81,7 @@ router.get("/:id",async(req,res)=>{
     LEFT JOIN users parent ON parent.id=coalesce(ap.parent_agent_id,mp.registered_via_agent_id)
     LEFT JOIN agent_profiles parent_profile ON parent_profile.user_id=parent.id
     LEFT JOIN member_verifications v ON v.user_id=u.id
+    LEFT JOIN incentive_wallets iw ON iw.user_id=u.id
     WHERE u.id=$1`,[req.params.id,req.user.id,req.sessionId]);
   if(!profile) return res.status(404).json({message:"Profile not found"});
   res.json(profile);
