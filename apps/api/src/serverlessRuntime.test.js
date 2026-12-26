@@ -25,11 +25,11 @@ const validState = {
   rolbypassrls: false,
   has_memberships: false,
   fresh_installation: true,
-  finance_locked: true,
+  finance_ready: true,
   flags_locked: true,
 };
 
-test('verifyManagedRuntime returns state when all checks pass', async (t) => {
+test('verifyManagedRuntime accepts internal and live finance enabled with payment gateway locked', async (t) => {
   const env = { ...baseEnv, CLIENT_ORIGINS: 'https://example.com' };
   const result = await verifyManagedRuntime(mockQuery(validState), env);
   assert.deepStrictEqual(result, validState);
@@ -198,14 +198,24 @@ test('INSTALLATION_MARKER_MISMATCH: fresh_installation false', async (t) => {
   );
 });
 
-test('FINANCIAL_LOCK_MISMATCH: finance_locked false', async (t) => {
+test('FINANCIAL_LOCK_MISMATCH: internal finance configuration rejected', async (t) => {
   const env = { ...baseEnv, CLIENT_ORIGINS: 'https://example.com' };
-  const state = { ...validState, finance_locked: false };
+  const state = { ...validState, finance_ready: false };
   await assert.rejects(
     verifyManagedRuntime(mockQuery(state), env),
     (err) => err.code === 'FINANCIAL_LOCK_MISMATCH'
   );
 });
+
+for (const value of [undefined, null, 1, 'true']) {
+  test(`FINANCIAL_LOCK_MISMATCH: readiness must be a database boolean (${String(value)})`, async () => {
+    const env = { ...baseEnv, CLIENT_ORIGINS: 'https://example.com' };
+    await assert.rejects(
+      verifyManagedRuntime(mockQuery({ ...validState, finance_ready: value }), env),
+      (err) => err.code === 'FINANCIAL_LOCK_MISMATCH'
+    );
+  });
+}
 
 test('FEATURE_FLAGS_NOT_LOCKED: flags_locked false', async (t) => {
   const env = { ...baseEnv, CLIENT_ORIGINS: 'https://example.com' };

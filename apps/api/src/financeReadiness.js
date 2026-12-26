@@ -7,7 +7,7 @@ const approvedAccountTypes = {
   "4002": "DONATION_INCOME", "4003": "DONATION_INCOME", "5001": "EXPENSE", "5002": "EXPENSE"
 };
 const approvedMethods = ["CASH", "BANK_TRANSFER", "CHEQUE", "UPI_RECORDED"];
-const lockedFlags = ["LIVE_FINANCE","PAYMENT_GATEWAY","PRODUCTION_DEPLOYMENT","LIVE_BROADCASTS",
+const lockedFlags = ["PAYMENT_GATEWAY","PRODUCTION_DEPLOYMENT","LIVE_BROADCASTS",
   "BROADCAST_DELIVERY","BROADCAST_SMS","BROADCAST_WHATSAPP","BROADCAST_EMAIL","LIVE_EMAIL","LIVE_WHATSAPP"];
 
 export async function financeReadiness() {
@@ -72,7 +72,9 @@ export async function financeReadiness() {
         coalesce(sum(l.amount) FILTER (WHERE l.side='DEBIT'),0)<>coalesce(sum(l.amount) FILTER (WHERE l.side='CREDIT'),0))
         AS journal_integrity,
       (SELECT count(*) FROM public.feature_flags WHERE code=ANY($3::text[]) AND NOT enabled)=cardinality($3::text[])
-        AND EXISTS (SELECT FROM public.financial_settings WHERE id=1 AND NOT live_finance_enabled) AS integration_locks,
+        AND EXISTS (SELECT FROM public.feature_flags WHERE code='LIVE_FINANCE' AND enabled)
+        AND EXISTS (SELECT FROM public.financial_settings WHERE id=1 AND internal_finance_enabled
+          AND live_finance_enabled) AS integration_locks,
       EXISTS (SELECT FROM public.users WHERE active AND role_code='ADMIN') AND
       EXISTS (SELECT FROM officers v JOIN officers a ON a.id<>v.id WHERE v.verify_collection AND a.approve_collection)
         AND EXISTS (SELECT FROM officers v JOIN officers a ON a.id<>v.id WHERE v.verify_donation AND a.approve_donation)

@@ -12,7 +12,7 @@ try{
  const stream=client.connection.stream;
  if(!state||state.database_name!=='ghhf_live'||state.effective_role!=='app_role'||state.login_role!=='app_role'||
  state.rolsuper||state.rolcreaterole||state.rolcreatedb||state.rolreplication||state.rolbypassrls||state.has_memberships||
- !state.fresh_installation||!state.finance_locked||!state.flags_locked||stream.encrypted!==true||stream.authorized!==true)throw Error('Identity, TLS or finance lock check failed');
- await client.query('ROLLBACK');console.log('VERIFIED: TLS connection, fresh database identity, restricted API role and financial locks. Authenticated workflows remain unverified.');
+ !state.fresh_installation||state.finance_ready!==true||!state.flags_locked||stream.encrypted!==true||stream.authorized!==true)throw Error('Identity, TLS or finance configuration check failed');
+ await client.query('ROLLBACK');console.log('VERIFIED: TLS connection, fresh database identity, restricted API role, internal/live finance enabled and payment gateway locked. Authenticated workflows remain unverified.');
 }catch(error){await client?.query('ROLLBACK').catch(()=>{});console.error('Managed connectivity not verified ('+(error.code||'TARGET_OR_STATE_CHECK_FAILED')+').');process.exitCode=1}
 finally{await client?.end().catch(()=>{})}

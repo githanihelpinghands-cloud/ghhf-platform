@@ -1186,8 +1186,9 @@ BEGIN
       reason=review_reason,cheque_cleared_at=CASE WHEN payment.payment_method='CHEQUE' THEN statement_timestamp() END
     WHERE d.id=deposit RETURNING d.id,d.agent_id,d.amount,d.status,d.verified_by INTO result;
   ELSE
-    PERFORM 1 FROM public.financial_settings s WHERE s.id=1 AND s.internal_finance_enabled AND NOT s.live_finance_enabled FOR SHARE;
-    IF NOT FOUND OR NOT EXISTS(SELECT FROM public.feature_flags f WHERE f.code='LIVE_FINANCE' AND NOT f.enabled) THEN
+    PERFORM 1 FROM public.financial_settings s WHERE s.id=1 AND s.internal_finance_enabled AND s.live_finance_enabled FOR SHARE;
+    IF NOT FOUND OR NOT EXISTS(SELECT FROM public.feature_flags f WHERE f.code='LIVE_FINANCE' AND f.enabled)
+       OR NOT EXISTS(SELECT FROM public.feature_flags f WHERE f.code='PAYMENT_GATEWAY' AND NOT f.enabled) THEN
       RAISE EXCEPTION 'Authorized internal financial posting is locked' USING ERRCODE='23514';
     END IF;
     SELECT q.bank_id,q.receivable_id INTO accounts FROM public.agent_account_config q
@@ -1337,8 +1338,10 @@ BEGIN
     END IF;
     SELECT s.internal_finance_enabled,s.live_finance_enabled,s.receipt_prefix INTO accounting
     FROM public.financial_settings s WHERE s.id=1 FOR SHARE;
-    IF NOT FOUND OR NOT accounting.internal_finance_enabled OR accounting.live_finance_enabled
-       OR NOT EXISTS (SELECT FROM public.feature_flags f WHERE f.code='LIVE_FINANCE' AND NOT f.enabled) THEN
+    IF NOT FOUND OR accounting.internal_finance_enabled IS DISTINCT FROM true
+       OR accounting.live_finance_enabled IS DISTINCT FROM true
+       OR NOT EXISTS (SELECT FROM public.feature_flags f WHERE f.code='LIVE_FINANCE' AND f.enabled)
+       OR NOT EXISTS (SELECT FROM public.feature_flags f WHERE f.code='PAYMENT_GATEWAY' AND NOT f.enabled) THEN
       RAISE EXCEPTION 'Authorized internal financial posting is locked' USING ERRCODE='23514';
     END IF;
     IF payment.campaign_id IS NOT NULL THEN
@@ -1713,6 +1716,7 @@ BEGIN
     donation_limit=coalesce(donation_cap,s.donation_limit),
     receipt_prefix=coalesce(new_prefix,s.receipt_prefix),
     internal_finance_enabled=CASE WHEN disable_internal THEN false ELSE s.internal_finance_enabled END,
+    live_finance_enabled=CASE WHEN disable_internal THEN false ELSE s.live_finance_enabled END,
     updated_by=actor,updated_at=statement_timestamp()
   WHERE s.id=1;
   INSERT INTO public.audit_logs(actor_id,action,entity_type,entity_id,metadata)
@@ -7529,7 +7533,7 @@ CREATE TABLE public.financial_settings (
     CONSTRAINT financial_settings_currency_check CHECK ((currency ~ '^[A-Z]{3}$'::text)),
     CONSTRAINT financial_settings_donation_limit_check CHECK ((donation_limit > (0)::numeric)),
     CONSTRAINT financial_settings_id_check CHECK ((id = 1)),
-    CONSTRAINT financial_settings_live_finance_enabled_check CHECK ((live_finance_enabled = false))
+    CONSTRAINT financial_settings_live_finance_enabled_check CHECK (((NOT live_finance_enabled) OR internal_finance_enabled))
 );
 
 
@@ -17536,6 +17540,7 @@ GRANT UPDATE(updated_at) ON TABLE public.financial_settings TO ghhf_finance_owne
 --
 
 GRANT UPDATE(internal_finance_enabled) ON TABLE public.financial_settings TO ghhf_finance_owner;
+GRANT UPDATE(live_finance_enabled) ON TABLE public.financial_settings TO ghhf_finance_owner;
 
 
 --

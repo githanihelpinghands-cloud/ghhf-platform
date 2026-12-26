@@ -42,9 +42,11 @@ export const MANAGED_READINESS_SQL = `
       EXISTS(SELECT FROM pg_auth_members m WHERE m.member=r.oid) AS has_memberships,
       EXISTS(SELECT FROM ghhf_deployment.installation WHERE singleton AND release='fresh-20261223'
         AND NOT historical_records_imported) AS fresh_installation,
-      EXISTS(SELECT FROM public.financial_settings WHERE id=1 AND NOT internal_finance_enabled
-        AND NOT live_finance_enabled) AS finance_locked,
-      NOT EXISTS(SELECT FROM public.feature_flags WHERE enabled) AS flags_locked
+      EXISTS(SELECT FROM public.financial_settings WHERE id=1 AND internal_finance_enabled
+        AND live_finance_enabled) AS finance_ready,
+      EXISTS(SELECT FROM public.feature_flags WHERE code='LIVE_FINANCE' AND enabled)
+        AND EXISTS(SELECT FROM public.feature_flags WHERE code='PAYMENT_GATEWAY' AND NOT enabled)
+        AND NOT EXISTS(SELECT FROM public.feature_flags WHERE code<>'LIVE_FINANCE' AND enabled) AS flags_locked
     FROM pg_roles r WHERE r.rolname=current_user`;
 
 export async function verifyManagedRuntime(query, env = process.env) {
@@ -95,8 +97,8 @@ export async function verifyManagedRuntime(query, env = process.env) {
     err.code = 'INSTALLATION_MARKER_MISMATCH';
     throw err;
   }
-  if (!state.finance_locked) {
-    const err = new Error('Financial locks not engaged');
+  if (state.finance_ready !== true) {
+    const err = new Error('Internal and live finance must both be enabled');
     err.code = 'FINANCIAL_LOCK_MISMATCH';
     throw err;
   }
